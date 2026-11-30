@@ -4,13 +4,25 @@ import { Button, ErrorBanner, Shell, PROGRESS_BY_STATE } from './shared/UI';
 
 const EMPTY_PET = { name: '', dob: '', chip: '', gender: 'female', type: 'dog', breed_id: '' };
 
-export default function PetRegistration({ breeds, loading, error, onSubmit, onBack }) {
+function normalizePetName(name) {
+  return String(name || '')
+    .normalize('NFKC')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+}
+
+export default function PetRegistration({ breeds, pets = [], loading, error, onSubmit, onBack }) {
   const [pet, setPet] = useState(EMPTY_PET);
   const [imageId, setImageId] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
   const breedList = pet.type === 'dog' ? breeds.dog_breeds : breeds.cat_breeds;
+  const normalizedName = normalizePetName(pet.name);
+  const duplicatePet = normalizedName
+    ? pets.find((existingPet) => normalizePetName(existingPet.name) === normalizedName)
+    : null;
 
   const updatePet = (field) => (event) =>
     setPet((current) => ({
@@ -41,6 +53,7 @@ export default function PetRegistration({ breeds, loading, error, onSubmit, onBa
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    if (duplicatePet) return;
     onSubmit({
       ...pet,
       breed_id: Number(pet.breed_id),
@@ -68,7 +81,15 @@ export default function PetRegistration({ breeds, loading, error, onSubmit, onBa
             required
             value={pet.name}
             onChange={updatePet('name')}
+            aria-describedby={duplicatePet ? 'gv-duplicate-pet-name' : undefined}
+            aria-invalid={duplicatePet ? 'true' : undefined}
           />
+          {duplicatePet && (
+            <p className="gv-error" id="gv-duplicate-pet-name" role="alert">
+              A pet named {duplicatePet.name} is already on your account. If this is the same pet, go back and select
+              them from your pet list to book again or purchase more consultations.
+            </p>
+          )}
         </div>
 
         <div className="gv-row-2">
@@ -181,7 +202,7 @@ export default function PetRegistration({ breeds, loading, error, onSubmit, onBa
         </div>
 
         <div className="gv-actions">
-          <Button type="submit" disabled={loading || uploading}>
+          <Button type="submit" disabled={loading || uploading || !!duplicatePet}>
             {loading ? 'Adding your pet…' : 'Continue to appointment times'}
           </Button>
         </div>

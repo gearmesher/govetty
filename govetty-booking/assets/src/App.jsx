@@ -95,6 +95,7 @@ export default function App() {
     return (
       <PetRegistration
         breeds={context.breeds}
+        pets={context.pets}
         loading={state.matches('petRegistration.loadingBreeds') || state.matches('attachingPet')}
         error={context.registrationError}
         onBack={() => send({ type: 'BACK_TO_PETS' })}
@@ -123,7 +124,7 @@ export default function App() {
         loading={context.slotsLoading}
         error={context.slotError || context.bookingError}
         booking={state.matches('reservingSlot') || state.matches('booking')}
-        onSelect={(slotId) => send({ type: 'SELECT_SLOT', slotId })}
+        onSelect={(slot) => send({ type: 'SELECT_SLOT', slot })}
         onRetry={() => send({ type: 'RETRY_SLOTS' })}
         selectedSlot={context.selectedSlot}
         onBack={() =>

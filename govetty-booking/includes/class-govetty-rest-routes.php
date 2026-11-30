@@ -760,10 +760,13 @@ class Govetty_Rest_Routes {
 		}
 		$payload = (array) $request->get_json_params();
 
-		$pet_id  = absint( $payload['pet_id'] ?? 0 );
-		$slot_id = absint( $payload['slot_id'] ?? 0 );
-		if ( ! $pet_id || ! $slot_id ) {
-			return new WP_Error( 'govetty_invalid_reservation', 'A pet and slot are required.', array( 'status' => 400 ) );
+		$pet_id     = absint( $payload['pet_id'] ?? 0 );
+		$vet_id     = absint( $payload['vet_id'] ?? 0 );
+		$date       = sanitize_text_field( $payload['date'] ?? '' );
+		$time_start = sanitize_text_field( $payload['time_start'] ?? '' );
+		$time_end   = sanitize_text_field( $payload['time_end'] ?? '' );
+		if ( ! $pet_id || ! $vet_id || ! preg_match( '/^\d{2}-\d{2}-\d{4}$/', $date ) || ! $time_start || ! $time_end ) {
+			return new WP_Error( 'govetty_invalid_reservation', 'A pet and complete appointment details are required.', array( 'status' => 400 ) );
 		}
 
 		$result = self::api_request(
@@ -772,17 +775,24 @@ class Govetty_Rest_Routes {
 			array(
 				'customer_token' => $token,
 				'pet_id'         => $pet_id,
-				'slot_id'        => $slot_id,
+				'vet_id'         => $vet_id,
+				'date'           => $date,
+				'time_start'     => $time_start,
+				'time_end'       => $time_end,
 			)
 		);
 		$meta = get_transient( 'govetty_token_meta_' . md5( $token ) ) ?: array();
 		Govetty_Logger::log(
 			'slot_reserved',
 			array(
-				'phone'   => $meta['phone'] ?? null,
-				'pet_id'  => $pet_id,
-				'slot_id' => $slot_id,
-				'status'  => $result['code'],
+				'phone'       => $meta['phone'] ?? null,
+				'pet_id'      => $pet_id,
+				'vet_id'      => $vet_id,
+				'date'        => $date,
+				'time_start'  => $time_start,
+				'time_end'    => $time_end,
+				'slot_id'     => $result['body']['slot_id'] ?? null,
+				'status'      => $result['code'],
 			)
 		);
 		return self::passthrough( $result );

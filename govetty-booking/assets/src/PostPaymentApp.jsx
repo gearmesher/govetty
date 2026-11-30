@@ -50,7 +50,7 @@ export default function PostPaymentApp({ continuation, checkoutRef }) {
         loading={context.slotsLoading}
         booking={state.matches('reservingSlot') || state.matches('booking')}
         error={context.slotError || context.bookingError}
-        onSelect={(slotId) => send({ type: 'SELECT_SLOT', slotId })}
+        onSelect={(slot) => send({ type: 'SELECT_SLOT', slot })}
         onRetry={() => send({ type: 'RETRY_SLOTS' })}
         onBack={() => send({ type: 'BACK_FROM_SLOTS' })}
       />

@@ -99,7 +99,7 @@ const machine = setup({
     attachPet: fromPromise(({ input }) => api.attachPet(input.payload)),
     loadPlans: fromPromise(({ input }) => api.billingPlans(input.petId)),
     loadSlots: fromPromise(({ input }) => api.slotAvailable(input.petCount)),
-    reserveSlot: fromPromise(({ input }) => api.slotReserve(input.petId, input.slotId)),
+    reserveSlot: fromPromise(({ input }) => api.slotReserve(input.petId, input.slot)),
     bookSlot: fromPromise(({ input }) => api.slotBook(input.petId, input.slotId)),
     createCheckout: fromPromise(({ input }) => api.billingCheckout(input.planKey, [input.petId])),
   },
@@ -640,11 +640,8 @@ const machine = setup({
         SELECT_SLOT: {
           target: 'reservingSlot',
           actions: assign({
-            selectedSlotId: ({ event }) => event.slotId,
-            selectedSlot: ({ context, event }) =>
-              context.slots.find((slot) =>
-                String(slot.slot_id ?? slot.slotId ?? slot.id) === String(event.slotId)
-              ) || null,
+            selectedSlotId: null,
+            selectedSlot: ({ event }) => event.slot,
             reservedSlotId: null,
             slotHoldExpiresAt: null,
             joinUrl: null,
@@ -657,7 +654,7 @@ const machine = setup({
     reservingSlot: {
       invoke: {
         src: 'reserveSlot',
-        input: ({ context }) => ({ petId: context.selectedPetId, slotId: context.selectedSlotId }),
+        input: ({ context }) => ({ petId: context.selectedPetId, slot: context.selectedSlot }),
         onDone: [
           {
             guard: 'slotReserveFailed',

@@ -67,7 +67,14 @@ export const api = {
   billingCheckout: (planKey, petIds) =>
     call('POST', 'billing/checkout', { plan_key: planKey, pet_ids: petIds }),
   slotAvailable: (petCount) => call('GET', 'slot/available', { pet_count: petCount }),
-  slotReserve: (petId, slotId) => call('POST', 'slot/reserve', { pet_id: petId, slot_id: slotId }),
+  slotReserve: (petId, slot) =>
+    call('POST', 'slot/reserve', {
+      pet_id: petId,
+      vet_id: slot.vet_id ?? slot.id_veterinary,
+      date: slot.date,
+      time_start: slot.time_start,
+      time_end: slot.time_end,
+    }),
   slotBook: (petId, slotId) => call('POST', 'slot/book', { pet_id: petId, slot_id: slotId }),
   attachPet: (payload) => call('POST', 'customer/attach-pet', payload),
   detachPet: (petId) => call('POST', 'customer/detach-pet', { pet_id: petId }),

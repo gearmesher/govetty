@@ -2,11 +2,20 @@ import React from 'react';
 import { Shell, ErrorBanner, Loading, LinkButton, PROGRESS_BY_STATE } from './shared/UI';
 import { formatSlotDate, getSlotTimestamp } from './shared/slotUtils';
 
-function getSlotId(slot) {
-  const slotId = slot.slot_id ?? slot.slotId ?? slot.id;
-  return slotId !== undefined && slotId !== null && String(slotId).trim() !== '' && Number(slotId) > 0
-    ? slotId
+function getVetId(slot) {
+  const vetId = slot.vet_id ?? slot.id_veterinary;
+  return vetId !== undefined && vetId !== null && String(vetId).trim() !== '' && Number(vetId) > 0
+    ? vetId
     : null;
+}
+
+function isReservableSlot(slot) {
+  return (
+    getVetId(slot) !== null &&
+    String(slot.date || '').trim() !== '' &&
+    String(slot.time_start || '').trim() !== '' &&
+    String(slot.time_end || '').trim() !== ''
+  );
 }
 
 export default function SlotSelection({
@@ -19,7 +28,7 @@ export default function SlotSelection({
   onRetry,
   selectedSlot,
 }) {
-  const hasSlotsWithoutId = slots.some((slot) => getSlotId(slot) === null);
+  const hasUnreservableSlots = slots.some((slot) => !isReservableSlot(slot));
 
   return (
     <Shell
@@ -39,9 +48,9 @@ export default function SlotSelection({
         </div>
       )}
       <ErrorBanner code={error} />
-      {hasSlotsWithoutId && (
+      {hasUnreservableSlots && (
         <p className="gv-error" role="alert">
-          Some available times can’t be selected because the scheduling service didn’t provide an appointment ID.
+          Some available times can’t be selected because required appointment details are missing.
           Please try again later.
         </p>
       )}
@@ -58,14 +67,15 @@ export default function SlotSelection({
             .slice()
             .sort((a, b) => getSlotTimestamp(a) - getSlotTimestamp(b))
             .map((slot, index) => {
-              const slotId = getSlotId(slot);
+              const reservable = isReservableSlot(slot);
+              const slotKey = `${getVetId(slot) ?? 'unavailable'}-${slot.date}-${slot.time_start}-${slot.time_end}`;
               return (
                 <button
-                  key={slotId ?? `unavailable-slot-${index}`}
+                  key={`${slotKey}-${index}`}
                   type="button"
                   className="gv-slot"
-                  disabled={booking || slotId === null}
-                  onClick={() => onSelect(slotId)}
+                  disabled={booking || !reservable}
+                  onClick={() => onSelect(slot)}
                 >
                   <div>
                     <div className="gv-slot-date">

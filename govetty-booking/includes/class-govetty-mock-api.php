@@ -230,6 +230,7 @@ class Govetty_Mock_Api {
 		foreach ( $slots as $slot ) {
 			$reservation = get_transient( self::slot_reservation_key( $slot['slot_id'] ) );
 			if ( ! $reservation || $reservation['token'] === $token ) {
+				unset( $slot['slot_id'] );
 				$available[] = $slot;
 			}
 		}
@@ -237,11 +238,14 @@ class Govetty_Mock_Api {
 	}
 
 	private static function reserve_slot( $params ) {
-		$token   = (string) ( $params['customer_token'] ?? '' );
-		$pet_id  = absint( $params['pet_id'] ?? 0 );
-		$slot_id = absint( $params['slot_id'] ?? 0 );
+		$token      = (string) ( $params['customer_token'] ?? '' );
+		$pet_id     = absint( $params['pet_id'] ?? 0 );
+		$vet_id     = absint( $params['vet_id'] ?? 0 );
+		$date       = sanitize_text_field( $params['date'] ?? '' );
+		$time_start = sanitize_text_field( $params['time_start'] ?? '' );
+		$time_end   = sanitize_text_field( $params['time_end'] ?? '' );
 		$session = $token ? get_transient( self::session_key( $token ) ) : false;
-		if ( ! $session || ! $pet_id || ! $slot_id ) {
+		if ( ! $session || ! $pet_id || ! $vet_id || ! $date || ! $time_start || ! $time_end ) {
 			return self::error( 422, array( 'status' => 'error', 'message' => 'invalid_reservation' ) );
 		}
 		$owns_pet = false;
@@ -255,20 +259,24 @@ class Govetty_Mock_Api {
 			return self::error( 404, array( 'status' => 'error', 'message' => 'pet_not_found' ) );
 		}
 
-		$available = array_filter(
+		$matches = array_filter(
 			self::mock_slots(),
-			static function ( $slot ) use ( $slot_id ) {
-				return (int) $slot['slot_id'] === $slot_id;
+			static function ( $slot ) use ( $vet_id, $date, $time_start, $time_end ) {
+				return (int) $slot['vet_id'] === $vet_id &&
+					$slot['date'] === $date &&
+					$slot['time_start'] === $time_start &&
+					$slot['time_end'] === $time_end;
 			}
 		);
-		if ( ! $available ) {
+		if ( ! $matches ) {
 			return self::error( 404, array( 'status' => 'error', 'message' => 'slot_not_found' ) );
 		}
+		$slot_id = (int) reset( $matches )['slot_id'];
 
 		$key         = self::slot_reservation_key( $slot_id );
 		$reservation = get_transient( $key );
 		if ( $reservation && ( $reservation['token'] !== md5( $token ) || (int) $reservation['pet_id'] !== $pet_id ) ) {
-			return self::error( 409, array( 'status' => 'error', 'message' => 'slot_unavailable' ) );
+			return self::error( 409, array( 'status' => 'error', 'message' => 'slot_not_available' ) );
 		}
 
 		set_transient(
@@ -304,7 +312,7 @@ class Govetty_Mock_Api {
 			return self::error( 404, array( 'status' => 'error', 'message' => 'pet_not_found' ) );
 		}
 		if ( (int) $session['pets'][ $pet_index ]['token_amount'] < 1 ) {
-			return self::error( 422, array( 'status' => 'error', 'message' => 'insufficient_consultation_balance' ) );
+			return self::error( 402, array( 'status' => 'error', 'message' => 'token_consumption_failed' ) );
 		}
 
 		--$session['pets'][ $pet_index ]['token_amount'];
@@ -540,11 +548,11 @@ class Govetty_Mock_Api {
 			$hour    = 9 + ( $i * 2 );
 			$slots[] = array(
 				'slot_id'         => $i + 1,
-				'date'            => gmdate( 'Y-m-d', strtotime( '+' . ( $i + 1 ) . ' day' ) ),
+				'date'            => gmdate( 'd-m-Y', strtotime( '+' . ( $i + 1 ) . ' day' ) ),
 				'time_start'      => sprintf( '%02d:00', $hour ),
 				'time_end'        => sprintf( '%02d:30', $hour ),
-				'id_veterinary'   => $i + 1,
-				'veterinary_name' => $vets[ $i % count( $vets ) ],
+				'vet_id'          => $i + 1,
+				'vet_name'        => $vets[ $i % count( $vets ) ],
 			);
 		}
 		return $slots;
