@@ -380,13 +380,10 @@ class Govetty_Rest_Routes {
 	 * Govetty_Data_Store's docblock on why that log exists and what its
 	 * "returned_success" status does and doesn't mean).
 	 *
-	 * Pet detail is limited to whatever /info/user actually returns
-	 * (id, name, type, token_amount, image_id per the documented shape) --
-	 * fields collected only at registration time (breed, dob, microchip)
-	 * aren't echoed back by any endpoint and aren't persisted anywhere in
-	 * this plugin either, so they can't be shown here. Worth confirming
-	 * with the backend team whether a fuller pet record is available
-	 * before promising more than this on the dashboard.
+	 * Pet details come from /info/user (id, name, type, token_amount,
+	 * image_id); the plugin adds dates for bookings confirmed through its
+	 * own slot-book proxy. Fields collected only at registration time
+	 * (breed, dob, microchip) aren't echoed back or persisted here.
 	 */
 	public static function customer_dashboard( WP_REST_Request $request ) {
 		$token = Govetty_Customer_Session::get_token();
@@ -399,8 +396,26 @@ class Govetty_Rest_Routes {
 			return self::passthrough( $result );
 		}
 
-		$customer = $result['body']['customer'];
-		$pets     = $result['body']['pets'] ?? array();
+		$customer    = $result['body']['customer'];
+		$pets        = $result['body']['pets'] ?? array();
+		$booking_key = self::booking_customer_key( $token );
+		$bookings    = Govetty_Data_Store::get_pet_bookings( $booking_key );
+		if ( is_wp_error( $bookings ) ) {
+			return $bookings;
+		}
+		foreach ( $pets as &$pet ) {
+			$pet_id = absint( $pet['id'] ?? $pet['pet_id'] ?? 0 );
+			if ( isset( $bookings[ $pet_id ] ) ) {
+				$booking                       = $bookings[ $pet_id ];
+				$pet['appointment_date']       = $booking['appointment_date'];
+				$pet['appointment_time_start'] = $booking['time_start'];
+				$pet['appointment_time_end']   = $booking['time_end'];
+				$pet['is_booked']               = (bool) $booking['is_active'];
+			} else {
+				$pet['is_booked'] = false;
+			}
+		}
+		unset( $pet );
 
 		// Phone isn't in /info/user's response at all (see
 		// Govetty_Data_Store's docblock) -- it's only available locally, via
@@ -432,15 +447,16 @@ class Govetty_Rest_Routes {
 
 		return new WP_REST_Response(
 			array(
-				'status'   => 'ok',
-				'customer' => array(
+				'status'           => 'ok',
+				'customer'         => array(
 					'first_name' => $customer['first_name'] ?? '',
 					'last_name'  => $customer['last_name'] ?? '',
 					'phone'      => $phone,
 				),
-				'pets'          => $pets,
-				'payments'      => $payments,
-				'phone_request' => $phone_request ? array(
+				'pets'             => $pets,
+				'payments'         => $payments,
+				'booking_timezone' => wp_timezone_string(),
+				'phone_request'    => $phone_request ? array(
 					'requested_phone' => $phone_request['requested_phone'],
 					'status'          => $phone_request['status'],
 					'requested_at'    => $phone_request['requested_at'],
@@ -765,8 +781,20 @@ class Govetty_Rest_Routes {
 		$date       = sanitize_text_field( $payload['date'] ?? '' );
 		$time_start = sanitize_text_field( $payload['time_start'] ?? '' );
 		$time_end   = sanitize_text_field( $payload['time_end'] ?? '' );
-		if ( ! $pet_id || ! $vet_id || ! preg_match( '/^\d{2}-\d{2}-\d{4}$/', $date ) || ! $time_start || ! $time_end ) {
+		$appointment_date = self::normalize_slot_date( $date );
+		if ( ! $pet_id || ! $vet_id || ! $appointment_date || ! $time_start || ! $time_end ) {
 			return new WP_Error( 'govetty_invalid_reservation', 'A pet and complete appointment details are required.', array( 'status' => 400 ) );
+		}
+		$booking_key = self::booking_customer_key( $token );
+		$bookings    = Govetty_Data_Store::get_pet_bookings( $booking_key );
+		if ( is_wp_error( $bookings ) ) {
+			return $bookings;
+		}
+		if ( ! empty( $bookings[ $pet_id ]['is_active'] ) ) {
+			return new WP_REST_Response(
+				array( 'status' => 'error', 'message' => 'pet_already_booked' ),
+				409
+			);
 		}
 
 		$result = self::api_request(
@@ -781,6 +809,20 @@ class Govetty_Rest_Routes {
 				'time_end'       => $time_end,
 			)
 		);
+		$slot_id = absint( $result['body']['slot_id'] ?? 0 );
+		if ( 200 === $result['code'] && $slot_id && $appointment_date && 'error' !== ( $result['body']['status'] ?? '' ) ) {
+			set_transient(
+				self::slot_reservation_transient_key( $booking_key, $slot_id ),
+				array(
+					'customer_key'     => $booking_key,
+					'pet_id'           => $pet_id,
+					'appointment_date' => $appointment_date,
+					'time_start'       => $time_start,
+					'time_end'         => $time_end,
+				),
+				5 * MINUTE_IN_SECONDS
+			);
+		}
 		$meta = get_transient( 'govetty_token_meta_' . md5( $token ) ) ?: array();
 		Govetty_Logger::log(
 			'slot_reserved',
@@ -820,19 +862,66 @@ class Govetty_Rest_Routes {
 				'slot_id'        => $slot_id,
 			)
 		);
+		$booking_key     = self::booking_customer_key( $token );
+		$reservation_key = self::slot_reservation_transient_key( $booking_key, $slot_id );
+		$reservation     = get_transient( $reservation_key );
+		$booking_recorded = false;
+		if (
+			200 === $result['code'] &&
+			'ok' === ( $result['body']['status'] ?? '' ) &&
+			! empty( $result['body']['join_url'] ) &&
+			is_array( $reservation ) &&
+			$booking_key === ( $reservation['customer_key'] ?? '' ) &&
+			$pet_id === (int) ( $reservation['pet_id'] ?? 0 )
+		) {
+			$booking_recorded = Govetty_Data_Store::save_pet_booking(
+				$booking_key,
+				$pet_id,
+				$slot_id,
+				$reservation['appointment_date'],
+				$reservation['time_start'],
+				$reservation['time_end']
+			);
+			delete_transient( $reservation_key );
+		}
 
 		$meta = get_transient( 'govetty_token_meta_' . md5( $token ) ) ?: array();
 		Govetty_Logger::log(
 			'slot_book',
 			array(
-				'phone'   => $meta['phone'] ?? null,
-				'pet_id'  => $pet_id,
-				'slot_id' => $slot_id,
-				'status'  => $result['code'],
+				'phone'                => $meta['phone'] ?? null,
+				'pet_id'               => $pet_id,
+				'slot_id'              => $slot_id,
+				'status'               => $result['code'],
+				'appointment_recorded' => $booking_recorded,
 			)
 		);
 
 		return self::passthrough( $result );
+	}
+
+	private static function booking_customer_key( $token ) {
+		$meta   = get_transient( 'govetty_token_meta_' . md5( $token ) ) ?: array();
+		$digits = preg_replace( '/\D+/', '', (string) ( $meta['phone'] ?? '' ) );
+		$identity = $digits ? 'phone:' . $digits : 'token:' . (string) $token;
+		return hash( 'sha256', $identity );
+	}
+
+	private static function slot_reservation_transient_key( $customer_key, $slot_id ) {
+		return 'govetty_slot_reservation_' . hash( 'sha256', $customer_key . ':' . absint( $slot_id ) );
+	}
+
+	private static function normalize_slot_date( $date ) {
+		$date_object = DateTime::createFromFormat( '!d-m-Y', $date );
+		$errors      = DateTime::getLastErrors();
+		if (
+			! $date_object ||
+			( is_array( $errors ) && ( $errors['warning_count'] || $errors['error_count'] ) ) ||
+			$date_object->format( 'd-m-Y' ) !== $date
+		) {
+			return null;
+		}
+		return $date_object->format( 'Y-m-d' );
 	}
 
 	// ---------------------------------------------------------------------

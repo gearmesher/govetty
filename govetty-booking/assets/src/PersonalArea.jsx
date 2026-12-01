@@ -37,6 +37,31 @@ function formatDate(mysqlDatetime) {
   return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
+function formatAppointmentDate(date) {
+  if (!date) return '';
+  const [year, month, day] = date.split('-').map(Number);
+  const value = new Date(year, month - 1, day);
+  if (Number.isNaN(value.getTime())) return date;
+  return value.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function dateInTimezone(timeZone, timestamp) {
+  try {
+    const options = {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    };
+    if (timeZone) options.timeZone = timeZone;
+    const parts = new Intl.DateTimeFormat('en-CA', options).formatToParts(new Date(timestamp));
+    const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+    return `${values.year}-${values.month}-${values.day}`;
+  } catch {
+    const date = new Date(timestamp);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }
+}
+
 // Phone changes aren't applied immediately -- the client wants a web admin
 // to approve them first, so this submits a request rather than calling a
 // "change my phone" endpoint. See class-govetty-data-store.php's docblock
@@ -114,7 +139,7 @@ function PhoneEditor({ phone, phoneRequest, onSubmitted }) {
   );
 }
 
-function PetImageUpload({ pet, onUpdated }) {
+function PetImageUpload({ pet, booked, onUpdated }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -180,6 +205,7 @@ function PetImageUpload({ pet, onUpdated }) {
             {(pet.name || '?').trim().charAt(0).toUpperCase()}
           </span>
         )}
+        {booked && <span className="gv-pa-booked-badge">Booked</span>}
       </div>
       <div className="gv-pet-photo">
         <label className="gv-upload-dropzone gv-upload-dropzone-sm" htmlFor={`gv-pa-photo-${pet.id}`}>
@@ -218,6 +244,13 @@ export default function PersonalArea() {
   const [pets, setPets] = useState([]);
   const [payments, setPayments] = useState([]);
   const [phoneRequest, setPhoneRequest] = useState(null);
+  const [bookingTimezone, setBookingTimezone] = useState('');
+  const [clock, setClock] = useState(Date.now());
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setClock(Date.now()), 60 * 1000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -228,6 +261,7 @@ export default function PersonalArea() {
         setPets(res.data.pets || []);
         setPayments(res.data.payments || []);
         setPhoneRequest(res.data.phone_request || null);
+        setBookingTimezone(res.data.booking_timezone || '');
       } else {
         setError(res.data.message || 'not_logged_in');
       }
@@ -237,6 +271,7 @@ export default function PersonalArea() {
   const handlePetImageUpdated = (petId, imageId) => {
     setPets((prev) => prev.map((p) => (p.id === petId ? { ...p, image_id: imageId } : p)));
   };
+  const today = dateInTimezone(bookingTimezone, clock);
 
   return (
     <Shell eyebrow="Personal Area" wide>
@@ -279,23 +314,39 @@ export default function PersonalArea() {
               <p className="gv-subtitle">We couldn't find any pets on your account.</p>
             ) : null}
             <div className="gv-pa-pet-list">
-              {pets.map((pet) => (
-                <div key={pet.id} className="gv-pa-pet-card">
-                  <PetImageUpload pet={pet} onUpdated={handlePetImageUpdated} />
-                  <div className="gv-pa-pet-info">
-                    <p className="gv-pa-pet-name">{pet.name}</p>
-                    <p className="gv-pa-pet-meta">{pet.type === 'dog' ? 'Dog' : pet.type === 'cat' ? 'Cat' : pet.type}</p>
-                    <p className="gv-pa-pet-meta">
-                      {pet.token_amount > 0
-                        ? `${pet.token_amount} call${pet.token_amount === 1 ? '' : 's'} available`
-                        : 'No calls available'}
-                    </p>
+              {pets.map((pet) => {
+                const booked = !!pet.is_booked && !!pet.appointment_date && pet.appointment_date >= today;
+                return (
+                  <div key={pet.id} className="gv-pa-pet-card">
+                    <PetImageUpload pet={pet} booked={booked} onUpdated={handlePetImageUpdated} />
+                    <div className="gv-pa-pet-info">
+                      <p className="gv-pa-pet-name">{pet.name}</p>
+                      <p className="gv-pa-pet-meta">{pet.type === 'dog' ? 'Dog' : pet.type === 'cat' ? 'Cat' : pet.type}</p>
+                      <p className="gv-pa-pet-meta">
+                        {pet.token_amount > 0
+                          ? `${pet.token_amount} call${pet.token_amount === 1 ? '' : 's'} available`
+                          : 'No calls available'}
+                      </p>
+                      {booked && (
+                        <p className="gv-pa-pet-meta">
+                          Appointment: {formatAppointmentDate(pet.appointment_date)}
+                          {pet.appointment_time_start ? `, ${pet.appointment_time_start}` : ''}
+                          {pet.appointment_time_end ? `–${pet.appointment_time_end}` : ''}
+                        </p>
+                      )}
+                    </div>
+                    {booked ? (
+                      <button className="gv-btn gv-btn-primary gv-pa-pet-book" type="button" disabled>
+                        Book
+                      </button>
+                    ) : (
+                      <a className="gv-btn gv-btn-primary gv-pa-pet-book" href={bookUrl(pet.id)}>
+                        Book
+                      </a>
+                    )}
                   </div>
-                  <a className="gv-btn gv-btn-primary gv-pa-pet-book" href={bookUrl(pet.id)}>
-                    Book
-                  </a>
-                </div>
-              ))}
+                );
+              })}
               <a className="gv-pa-add-pet" href={addPetUrl()}>
                 <span className="gv-pa-add-pet-icon" aria-hidden="true">+</span>
                 <span>Book another pet</span>

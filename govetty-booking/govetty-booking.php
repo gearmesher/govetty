@@ -6,7 +6,7 @@
  *                     (OTP login, registration, plans, Stripe checkout, slots, image
  *                     upload) to the external Marpet CPP API, so the ApiUser server
  *                     credential never has to be exposed to the browser.
- * Version:           1.22.6
+ * Version:           1.22.7
  * Requires PHP:      7.4
  * Requires at least: 6.0
  * License:           GPL v2 or later
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // No direct access.
 }
 
-define( 'GOVETTY_BOOKING_VERSION', '1.22.6' );
+define( 'GOVETTY_BOOKING_VERSION', '1.22.7' );
 define( 'GOVETTY_BOOKING_PATH', plugin_dir_path( __FILE__ ) );
 define( 'GOVETTY_BOOKING_URL', plugin_dir_url( __FILE__ ) );
 
@@ -60,9 +60,9 @@ register_activation_hook( __FILE__, array( 'Govetty_Data_Store', 'install' ) );
 add_action( 'rest_api_init', array( 'Govetty_Rest_Routes', 'register_routes' ) );
 add_action( 'init', array( 'Govetty_Shortcodes', 'init' ) );
 add_action( 'init', array( 'Govetty_Mock_Checkout', 'init' ) );
-// Safety net for sites that had the plugin active before these tables
-// existed -- a plain file update doesn't fire register_activation_hook.
-add_action( 'admin_init', array( 'Govetty_Data_Store', 'maybe_install' ) );
+// Ensure versioned tables also install on frontend requests after plugin
+// updates; customer booking and dashboard REST routes need these tables.
+add_action( 'init', array( 'Govetty_Data_Store', 'maybe_install' ), 1 );
 Govetty_Settings::init();
 Govetty_Admin_Menu::init();
 

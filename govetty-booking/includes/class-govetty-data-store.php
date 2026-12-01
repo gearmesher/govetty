@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * substitute: a record of what's actually happened through this widget,
  * not a live view of the real system of record.
  *
- * Three tables:
+ * Four tables:
  * - {prefix}govetty_customers: upserted whenever someone completes OTP
  *   verification or registration through this widget. A last-known
  *   snapshot (pets, balances), not a live sync -- it's only as fresh as
@@ -40,12 +40,17 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   is visible, and so this gap is easy to find and finish once a real
  *   endpoint exists. Don't build customer-facing copy that implies this is
  *   already a full phone-number change.
+ * - {prefix}govetty_pet_bookings: appointment dates confirmed through this
+ *   plugin's slot-book proxy. This is used to show a booked badge and
+ *   prevent another booking through this plugin until that appointment day
+ *   passes; it cannot reflect bookings made outside this widget.
  */
 class Govetty_Data_Store {
 
 	const CUSTOMERS_TABLE      = 'govetty_customers';
 	const EVENTS_TABLE         = 'govetty_checkout_events';
 	const PHONE_REQUESTS_TABLE = 'govetty_phone_change_requests';
+	const BOOKINGS_TABLE       = 'govetty_pet_bookings';
 	const DB_VERSION_OPT       = 'govetty_booking_db_version';
 
 	public static function install() {
@@ -104,9 +109,77 @@ class Govetty_Data_Store {
 			KEY status (status)
 		) $charset_collate;";
 
+		$bookings_table = $wpdb->prefix . self::BOOKINGS_TABLE;
+		$sql4           = "CREATE TABLE $bookings_table (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			customer_key CHAR(64) NOT NULL,
+			pet_id BIGINT UNSIGNED NOT NULL,
+			slot_id BIGINT UNSIGNED NOT NULL,
+			appointment_date DATE NOT NULL,
+			time_start VARCHAR(32) NOT NULL DEFAULT '',
+			time_end VARCHAR(32) NOT NULL DEFAULT '',
+			booked_at DATETIME NOT NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY customer_pet (customer_key, pet_id),
+			KEY appointment_date (appointment_date)
+		) $charset_collate;";
+
 		dbDelta( $sql1 );
 		dbDelta( $sql2 );
 		dbDelta( $sql3 );
+		dbDelta( $sql4 );
+	}
+
+	public static function save_pet_booking( $customer_key, $pet_id, $slot_id, $appointment_date, $time_start, $time_end ) {
+		global $wpdb;
+		$table = $wpdb->prefix . self::BOOKINGS_TABLE;
+		$data  = array(
+			'customer_key'     => (string) $customer_key,
+			'pet_id'           => absint( $pet_id ),
+			'slot_id'          => absint( $slot_id ),
+			'appointment_date' => $appointment_date,
+			'time_start'       => sanitize_text_field( $time_start ),
+			'time_end'         => sanitize_text_field( $time_end ),
+			'booked_at'        => current_time( 'mysql' ),
+		);
+		$existing_id = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT id FROM $table WHERE customer_key = %s AND pet_id = %d",
+				$customer_key,
+				$pet_id
+			)
+		);
+		if ( $existing_id ) {
+			return false !== $wpdb->update( $table, $data, array( 'id' => $existing_id ) );
+		}
+		return false !== $wpdb->insert( $table, $data );
+	}
+
+	public static function get_pet_bookings( $customer_key ) {
+		global $wpdb;
+		$table = $wpdb->prefix . self::BOOKINGS_TABLE;
+		$rows  = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT pet_id, slot_id, appointment_date, time_start, time_end
+				FROM $table WHERE customer_key = %s",
+				$customer_key
+			),
+			ARRAY_A
+		);
+		if ( null === $rows || '' !== $wpdb->last_error ) {
+			return new WP_Error(
+				'govetty_booking_status_unavailable',
+				'Unable to load saved appointment status.',
+				array( 'status' => 503 )
+			);
+		}
+		$bookings = array();
+		$today    = wp_date( 'Y-m-d' );
+		foreach ( (array) $rows as $row ) {
+			$row['is_active']          = $row['appointment_date'] >= $today;
+			$bookings[ (int) $row['pet_id'] ] = $row;
+		}
+		return $bookings;
 	}
 
 	/**

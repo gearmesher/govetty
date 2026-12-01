@@ -95,6 +95,7 @@ const ERROR_MESSAGES = {
   slot_reserve_failed: "We couldn't reserve that time. It may have just been taken. Please choose another slot.",
   slot_unavailable: "That time was just reserved by someone else. Please choose another slot.",
   slot_not_available: "That time is no longer available. Please choose another slot.",
+  pet_already_booked: "This pet already has an appointment booked. You can book again after the appointment day.",
   slot_reservation_expired: "The five-minute slot reservation expired. Please choose another time.",
   slot_not_found: "That appointment time is no longer available. Please choose another slot.",
   insufficient_consultation_balance: "This pet doesn't have an available call. Choose a plan to continue.",
