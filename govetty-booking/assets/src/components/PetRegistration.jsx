@@ -1,16 +1,9 @@
 import React, { useState } from 'react';
 import { api } from '../api';
 import { Button, ErrorBanner, Shell, PROGRESS_BY_STATE } from './shared/UI';
+import { isSamePet } from '../petUtils';
 
 const EMPTY_PET = { name: '', dob: '', chip: '', gender: 'female', type: 'dog', breed_id: '' };
-
-function normalizePetName(name) {
-  return String(name || '')
-    .normalize('NFKC')
-    .trim()
-    .replace(/\s+/g, ' ')
-    .toLowerCase();
-}
 
 export default function PetRegistration({ breeds, pets = [], loading, error, onSubmit, onBack }) {
   const [pet, setPet] = useState(EMPTY_PET);
@@ -19,10 +12,7 @@ export default function PetRegistration({ breeds, pets = [], loading, error, onS
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
   const breedList = pet.type === 'dog' ? breeds.dog_breeds : breeds.cat_breeds;
-  const normalizedName = normalizePetName(pet.name);
-  const duplicatePet = normalizedName
-    ? pets.find((existingPet) => normalizePetName(existingPet.name) === normalizedName)
-    : null;
+  const duplicatePet = pets.find((existingPet) => isSamePet(existingPet, pet));
 
   const updatePet = (field) => (event) =>
     setPet((current) => ({
@@ -86,8 +76,8 @@ export default function PetRegistration({ breeds, pets = [], loading, error, onS
           />
           {duplicatePet && (
             <p className="gv-error" id="gv-duplicate-pet-name" role="alert">
-              A pet named {duplicatePet.name} is already on your account. If this is the same pet, go back and select
-              them from your pet list to book again or purchase more consultations.
+              A {pet.type} named {duplicatePet.name} is already on your account. You can use this name for a different
+              type of pet. To book this pet again or buy more consultations, select it from your pet list.
             </p>
           )}
         </div>

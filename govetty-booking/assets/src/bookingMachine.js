@@ -1,5 +1,6 @@
 import { setup, assign, fromPromise } from 'xstate';
 import { api, saveContinuation } from './api';
+import { isSamePet } from './petUtils';
 
 /**
  * The header's [govetty_login] shortcode appends ?govetty_intent=login to
@@ -46,7 +47,7 @@ function findAttachedPet(context, pets) {
   }
   return pets.find(
     (pet) =>
-      pet.name === context.pendingPet?.name &&
+      isSamePet(pet, context.pendingPet) &&
       !context.pets.some((existingPet) => String(existingPet.id) === String(pet.id))
   );
 }
@@ -496,7 +497,7 @@ const machine = setup({
           {
             target: 'refreshingPets',
             actions: assign(({ context, event }) => ({
-              pendingPet: event.output.data.pet || context.pendingPet,
+              pendingPet: { ...context.pendingPet, ...(event.output.data.pet || {}) },
               attachedPetId:
                 event.output.data.pet_id ??
                 event.output.data.id ??
