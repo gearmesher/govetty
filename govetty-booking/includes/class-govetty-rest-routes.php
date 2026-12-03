@@ -227,9 +227,9 @@ class Govetty_Rest_Routes {
 			)
 		);
 
-		// Strip the raw token before the response reaches the browser --
-		// the frontend only needs to know it's logged in and see
-		// customer/pet details, not the token value itself.
+		// Strip only the raw customer token before returning the response.
+		// Keep the API's pet fields intact, including v0.8 subscription
+		// details shared with /info/user.
 		if ( isset( $result['body']['customer']['token'] ) ) {
 			unset( $result['body']['customer']['token'] );
 		}
@@ -380,10 +380,11 @@ class Govetty_Rest_Routes {
 	 * Govetty_Data_Store's docblock on why that log exists and what its
 	 * "returned_success" status does and doesn't mean).
 	 *
-	 * Pet details come from /info/user (id, name, type, token_amount,
-	 * image_id); the plugin adds dates for bookings confirmed through its
-	 * own slot-book proxy. Fields collected only at registration time
-	 * (breed, dob, microchip) aren't echoed back or persisted here.
+	 * Pet details come from /info/user, including subscription_type,
+	 * subscription_active, and subscription_renewal_date; the plugin adds
+	 * dates for bookings confirmed through its own slot-book proxy. Fields
+	 * collected only at registration time (breed, dob, microchip) aren't
+	 * echoed back or persisted here.
 	 */
 	public static function customer_dashboard( WP_REST_Request $request ) {
 		$token = Govetty_Customer_Session::get_token();
@@ -584,13 +585,11 @@ class Govetty_Rest_Routes {
 		}
 		$pet_id = absint( $request->get_param( 'pet_id' ) );
 
-		// Plan keys confirmed by the client as matching the frontend:
-		// single_call, single_pet_monthly, multi_pet_monthly, with tiered
-		// pet-count discounts (15/25/30%) computed entirely server-side via
-		// stripe_plans + doc_discounts_array. This plugin never computes
-		// pricing/discounts itself -- it only displays whatever `price`
-		// this endpoint returns (see PlanSelection.jsx's PLAN_INFO map,
-		// which is display copy only). Nothing to change here.
+		// Plan keys include single_call, single_pet_monthly,
+		// single_pet_yearly, multi_pet_monthly, and multi_pet_yearly.
+		// Pricing and proration are computed server-side; pass all returned
+		// plan fields through so the client can distinguish today's charge
+		// from the yearly renewal price.
 		$result = self::api_request(
 			'GET',
 			'/billing/getPlans',

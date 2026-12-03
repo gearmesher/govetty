@@ -14,6 +14,7 @@ import RedirectingToStripe from './components/RedirectingToStripe';
 export default function ResumePlanSelection({ continuation, checkoutRef }) {
   const [acknowledged, setAcknowledged] = useState(false);
   const [plans, setPlans] = useState([]);
+  const [petsWithActiveSubscription, setPetsWithActiveSubscription] = useState([]);
   const [loading, setLoading] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [plansError, setPlansError] = useState(null);
@@ -44,12 +45,19 @@ export default function ResumePlanSelection({ continuation, checkoutRef }) {
       const res = await api.billingPlans(petId);
       if (res.ok && Array.isArray(res.data.plans)) {
         setPlans(res.data.plans);
+        setPetsWithActiveSubscription(
+          Array.isArray(res.data.pets_with_active_subscription)
+            ? res.data.pets_with_active_subscription
+            : []
+        );
       } else {
         setPlans([]);
+        setPetsWithActiveSubscription([]);
         setPlansError(res.data.message || res.data.error || 'plans_load_failed');
       }
     } catch (e) {
       setPlans([]);
+      setPetsWithActiveSubscription([]);
       setPlansError('plans_load_failed');
     } finally {
       setLoading(false);
@@ -127,6 +135,7 @@ export default function ResumePlanSelection({ continuation, checkoutRef }) {
   return (
     <PlanSelection
       plans={plans}
+      petsWithActiveSubscription={petsWithActiveSubscription}
       plansStatus={loading ? 'loading' : plansError ? 'error' : 'ready'}
       plansError={plansError}
       error={checkoutError}

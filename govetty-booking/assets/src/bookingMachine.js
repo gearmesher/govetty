@@ -173,6 +173,7 @@ const machine = setup({
     breeds: { dog_breeds: [], cat_breeds: [] },
     registrationError: null,
     plans: [],
+    petsWithActiveSubscription: [],
     plansStatus: 'idle',
     plansError: null,
     checkoutError: null,
@@ -763,7 +764,11 @@ const machine = setup({
       // off "are we in this state" alone, which is true for the whole time
       // the screen is up -- so a failed or empty /billing/getPlans response
       // left "Loading plans..." on screen forever instead of an error.
-      entry: assign({ plansStatus: 'loading', plansError: null }),
+      entry: assign({
+        plansStatus: 'loading',
+        plansError: null,
+        petsWithActiveSubscription: [],
+      }),
       invoke: {
         src: 'loadPlans',
         input: ({ context }) => ({ petId: context.selectedPetId }),
@@ -778,6 +783,10 @@ const machine = setup({
           {
             actions: assign({
               plans: ({ event }) => event.output.data.plans,
+              petsWithActiveSubscription: ({ event }) =>
+                Array.isArray(event.output.data.pets_with_active_subscription)
+                  ? event.output.data.pets_with_active_subscription
+                  : [],
               plansStatus: 'ready',
             }),
           },

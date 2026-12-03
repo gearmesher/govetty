@@ -11,6 +11,12 @@ const PLAN_NAMES = {
   single_pet_monthly: 'Monthly Subscription',
   single_pet_yearly: 'Annual Subscription',
   multi_pet_monthly: 'Monthly Subscription',
+  multi_pet_yearly: 'Annual Subscription',
+};
+
+const SUBSCRIPTION_NAMES = {
+  MONTHLY: 'Monthly plan',
+  YEARLY: 'Annual plan',
 };
 
 // The local checkout-events log records what this widget saw happen, not a
@@ -43,6 +49,14 @@ function formatAppointmentDate(date) {
   const value = new Date(year, month - 1, day);
   if (Number.isNaN(value.getTime())) return date;
   return value.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function formatPetSubscription(pet) {
+  if (!pet.subscription_active) return '';
+  const name = SUBSCRIPTION_NAMES[String(pet.subscription_type || '').toUpperCase()];
+  if (!name) return '';
+  const renewalDate = formatAppointmentDate(pet.subscription_renewal_date);
+  return `${name}${renewalDate ? ` · Renewal date: ${renewalDate}` : ''}`;
 }
 
 function dateInTimezone(timeZone, timestamp) {
@@ -316,6 +330,7 @@ export default function PersonalArea() {
             <div className="gv-pa-pet-list">
               {pets.map((pet) => {
                 const booked = !!pet.is_booked && !!pet.appointment_date && pet.appointment_date >= today;
+                const subscription = formatPetSubscription(pet);
                 return (
                   <div key={pet.id} className="gv-pa-pet-card">
                     <PetImageUpload pet={pet} booked={booked} onUpdated={handlePetImageUpdated} />
@@ -327,6 +342,7 @@ export default function PersonalArea() {
                           ? `${pet.token_amount} call${pet.token_amount === 1 ? '' : 's'} available`
                           : 'No calls available'}
                       </p>
+                      {subscription && <p className="gv-pa-pet-meta">{subscription}</p>}
                       {booked && (
                         <p className="gv-pa-pet-meta">
                           Appointment: {formatAppointmentDate(pet.appointment_date)}

@@ -122,11 +122,14 @@ class Govetty_Mock_Api {
 					return self::error( 422, array( 'status' => 'error', 'message' => 'customer_not_found' ) );
 				}
 				$pet = array(
-					'id'           => wp_rand( 9000, 9999 ),
-					'name'         => sanitize_text_field( $params['name'] ?? 'New pet' ),
-					'type'         => sanitize_text_field( $params['type'] ?? '' ),
-					'token_amount' => 0,
-					'image_id'     => $params['image_id'] ?? null,
+					'id'                       => wp_rand( 9000, 9999 ),
+					'name'                     => sanitize_text_field( $params['name'] ?? 'New pet' ),
+					'type'                     => sanitize_text_field( $params['type'] ?? '' ),
+					'token_amount'             => 0,
+					'image_id'                 => $params['image_id'] ?? null,
+					'subscription_type'        => null,
+					'subscription_active'      => false,
+					'subscription_renewal_date' => null,
 				);
 				$session['pets'][] = $pet;
 				set_transient( self::session_key( $token ), $session, 12 * HOUR_IN_SECONDS );
@@ -198,9 +201,36 @@ class Govetty_Mock_Api {
 	 * on, whatever its last digit.
 	 */
 	private static function scenario_pets( $phone ) {
-		$biscuit_calls = array( 'id' => 101, 'name' => 'Biscuit', 'type' => 'dog', 'token_amount' => 3, 'image_id' => null );
-		$biscuit_none  = array( 'id' => 101, 'name' => 'Biscuit', 'type' => 'dog', 'token_amount' => 0, 'image_id' => null );
-		$whiskers      = array( 'id' => 102, 'name' => 'Whiskers', 'type' => 'cat', 'token_amount' => 0, 'image_id' => null );
+		$biscuit_calls = array(
+			'id'                       => 101,
+			'name'                     => 'Biscuit',
+			'type'                     => 'dog',
+			'token_amount'             => 3,
+			'image_id'                 => null,
+			'subscription_type'        => null,
+			'subscription_active'      => false,
+			'subscription_renewal_date' => null,
+		);
+		$biscuit_none  = array(
+			'id'                       => 101,
+			'name'                     => 'Biscuit',
+			'type'                     => 'dog',
+			'token_amount'             => 0,
+			'image_id'                 => null,
+			'subscription_type'        => null,
+			'subscription_active'      => false,
+			'subscription_renewal_date' => null,
+		);
+		$whiskers      = array(
+			'id'                       => 102,
+			'name'                     => 'Whiskers',
+			'type'                     => 'cat',
+			'token_amount'             => 0,
+			'image_id'                 => null,
+			'subscription_type'        => null,
+			'subscription_active'      => false,
+			'subscription_renewal_date' => null,
+		);
 
 		switch ( substr( preg_replace( '/\D/', '', (string) $phone ), -1 ) ) {
 			case '1':
@@ -463,11 +493,14 @@ class Govetty_Mock_Api {
 				),
 				'pets'     => array(
 					array(
-						'id'           => $pet_id,
-						'name'         => $pet_name,
-						'type'         => $pets[0]['type'] ?? 'dog',
-						'token_amount' => 0,
-						'image_id'     => $pets[0]['image_id'] ?? null,
+						'id'                       => $pet_id,
+						'name'                     => $pet_name,
+						'type'                     => $pets[0]['type'] ?? 'dog',
+						'token_amount'             => 0,
+						'image_id'                 => $pets[0]['image_id'] ?? null,
+						'subscription_type'        => null,
+						'subscription_active'      => false,
+						'subscription_renewal_date' => null,
 					),
 				),
 			)

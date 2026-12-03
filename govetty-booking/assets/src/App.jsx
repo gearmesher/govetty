@@ -140,6 +140,7 @@ export default function App() {
     return (
       <PlanSelection
         plans={context.plans}
+        petsWithActiveSubscription={context.petsWithActiveSubscription}
         plansStatus={context.plansStatus}
         plansError={context.plansError}
         error={context.checkoutError}
