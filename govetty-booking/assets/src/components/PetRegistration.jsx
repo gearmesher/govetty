@@ -19,7 +19,7 @@ export default function PetRegistration({ breeds, pets = [], loading, error, onS
   const duplicateCheckEnabled =
     duplicateCheckSetting === undefined
       ? true
-      : ![false, 0, '0', 'false'].includes(duplicateCheckSetting);
+      : ![false, 0, '', '0', 'false'].includes(duplicateCheckSetting);
   const duplicatePet = duplicateCheckEnabled ? findPetByName(pets, pet.name) : undefined;
 
   const updatePet = (field) => (event) =>
