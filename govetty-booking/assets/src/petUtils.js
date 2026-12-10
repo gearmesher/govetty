@@ -6,6 +6,12 @@ export function normalizePetName(name) {
     .toLowerCase();
 }
 
+export function findPetByName(pets, candidateName) {
+  const normalizedName = normalizePetName(candidateName);
+  if (!normalizedName) return undefined;
+  return pets.find((pet) => normalizePetName(pet.name) === normalizedName);
+}
+
 export function isSamePet(existingPet, candidatePet) {
   const existingType = String(existingPet?.type || '').trim().toLowerCase();
   const candidateType = String(candidatePet?.type || '').trim().toLowerCase();

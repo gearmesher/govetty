@@ -33,6 +33,8 @@ class Govetty_Logger {
 
 	const DIR_NAME = 'booking-logs';
 
+	private static $request_id;
+
 	/**
 	 * @param string $event Short UPPER_SNAKE event name, e.g. 'otp_verify'.
 	 * @param array  $data  Arbitrary JSON-encodable context for the event.
@@ -47,6 +49,11 @@ class Govetty_Logger {
 			return; // Can't write -- logging must never break the request it's observing.
 		}
 
+		if ( ! array_key_exists( 'is_error', $data ) ) {
+			$data['is_error'] = ( isset( $data['status'] ) && (int) $data['status'] >= 400 )
+				|| (bool) preg_match( '/(?:failed|error|rejected)$/i', (string) $event );
+		}
+		$data = array_merge( $data, self::request_context( $data ) );
 		$file = trailingslashit( $dir ) . gmdate( 'Y-m-d' ) . '.txt';
 		$line = sprintf(
 			'[%s] %s %s',
@@ -61,6 +68,62 @@ class Govetty_Logger {
 		// permissions changed underneath us) must not surface as a fatal
 		// error on a real customer-facing request.
 		@file_put_contents( $file, $line . PHP_EOL, FILE_APPEND | LOCK_EX ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+	}
+
+	public static function customer_reference( $phone = '', $token = '' ) {
+		$phone = preg_replace( '/\D+/', '', (string) $phone );
+		if ( ! $phone && $token && class_exists( 'Govetty_Customer_Session' ) ) {
+			$meta  = get_transient( 'govetty_token_meta_' . md5( (string) $token ) );
+			$phone = preg_replace( '/\D+/', '', (string) ( $meta['phone'] ?? '' ) );
+		}
+
+		if ( $phone ) {
+			return substr( hash_hmac( 'sha256', $phone, wp_salt( 'auth' ) ), 0, 16 );
+		}
+		if ( $token ) {
+			return substr( hash_hmac( 'sha256', (string) $token, wp_salt( 'auth' ) ), 0, 16 );
+		}
+
+		return null;
+	}
+
+	private static function request_context( $data ) {
+		if ( null === self::$request_id ) {
+			self::$request_id = wp_generate_uuid4();
+		}
+
+		$group_id = isset( $_SERVER['HTTP_X_GOVETTY_LOG_GROUP_ID'] )
+			? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_GOVETTY_LOG_GROUP_ID'] ) )
+			: '';
+		if ( ! preg_match( '/^[a-f0-9-]{36}$/i', $group_id ) ) {
+			$group_id = null;
+		}
+
+		$page = isset( $_SERVER['HTTP_X_GOVETTY_PAGE'] )
+			? wp_unslash( $_SERVER['HTTP_X_GOVETTY_PAGE'] )
+			: ( $_SERVER['HTTP_REFERER'] ?? '' );
+		$page = is_string( $page ) ? wp_parse_url( $page, PHP_URL_PATH ) : '';
+		$page = is_string( $page ) && '/' === substr( $page, 0, 1 )
+			? substr( sanitize_text_field( $page ), 0, 200 )
+			: null;
+
+		$screen = isset( $_SERVER['HTTP_X_GOVETTY_SCREEN'] )
+			? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_GOVETTY_SCREEN'] ) )
+			: '';
+		if ( ! preg_match( '/^[a-zA-Z0-9._-]{1,80}$/', $screen ) ) {
+			$screen = null;
+		}
+
+		$phone = $data['phone'] ?? ( $data['request']['phone'] ?? '' );
+		$token = Govetty_Customer_Session::get_token();
+
+		return array(
+			'log_group_id' => $group_id,
+			'request_id'   => self::$request_id,
+			'page'         => $page,
+			'screen'       => $screen,
+			'customer_ref' => self::customer_reference( $phone, $token ),
+		);
 	}
 
 	public static function dir_path() {

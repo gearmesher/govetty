@@ -19,6 +19,62 @@
 (function () {
   'use strict';
 
+  var LOG_GROUP_KEY = 'govettyBookingLogGroup';
+  var LOG_GROUP_IDLE_MS = 30 * 60 * 1000;
+  var fallbackLogGroupId = null;
+
+  function createLogGroupId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return window.crypto.randomUUID();
+    }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (char) {
+      var random = Math.floor(Math.random() * 16);
+      return (char === 'x' ? random : (random & 0x3) | 0x8).toString(16);
+    });
+  }
+
+  function getLogGroupId() {
+    var now = Date.now();
+    try {
+      var stored = JSON.parse(window.sessionStorage.getItem(LOG_GROUP_KEY) || 'null');
+      if (
+        stored &&
+        typeof stored.id === 'string' &&
+        /^[a-f0-9-]{36}$/i.test(stored.id) &&
+        now - stored.lastSeen < LOG_GROUP_IDLE_MS
+      ) {
+        stored.lastSeen = now;
+        window.sessionStorage.setItem(LOG_GROUP_KEY, JSON.stringify(stored));
+        return stored.id;
+      }
+
+      var group = { id: createLogGroupId(), lastSeen: now };
+      window.sessionStorage.setItem(LOG_GROUP_KEY, JSON.stringify(group));
+      return group.id;
+    } catch (error) {
+      if (!fallbackLogGroupId) fallbackLogGroupId = createLogGroupId();
+      return fallbackLogGroupId;
+    }
+  }
+
+  function rotateLogGroupId() {
+    var group = { id: createLogGroupId(), lastSeen: Date.now() };
+    fallbackLogGroupId = group.id;
+    try {
+      window.sessionStorage.setItem(LOG_GROUP_KEY, JSON.stringify(group));
+    } catch (error) {
+      // Keep the new ID in memory if this browser blocks session storage.
+    }
+  }
+
+  function logHeaders(screen) {
+    return {
+      'X-Govetty-Log-Group-ID': getLogGroupId(),
+      'X-Govetty-Page': window.location.pathname,
+      'X-Govetty-Screen': screen,
+    };
+  }
+
   function closeAllMenusExcept(except) {
     document.querySelectorAll('.gv-login-menu[open]').forEach(function (menu) {
       if (menu !== except) {
@@ -43,7 +99,7 @@
 
     fetch(config.root + 'session/status', {
       credentials: 'same-origin',
-      headers: { 'X-WP-Nonce': config.nonce },
+      headers: Object.assign({ 'X-WP-Nonce': config.nonce }, logHeaders('loginWidget')),
     })
       .then(function (res) {
         if (!res.ok) {
@@ -146,7 +202,7 @@
     balanceState = 'loading';
     fetch(config.root + 'info/user', {
       credentials: 'same-origin',
-      headers: { 'X-WP-Nonce': config.nonce },
+      headers: Object.assign({ 'X-WP-Nonce': config.nonce }, logHeaders('loginWidget')),
     })
       .then(function (res) {
         return res.ok ? res.json() : null;
@@ -209,13 +265,14 @@
     fetch(config.root + 'logout', {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { 'X-WP-Nonce': config.nonce },
+      headers: Object.assign({ 'X-WP-Nonce': config.nonce }, logHeaders('loginWidget')),
     })
       .catch(function () {
         // Network error -- nothing more to retry here; fall through to
         // the redirect below either way so the visitor isn't stuck.
       })
       .then(function () {
+        rotateLogGroupId();
         // A changing query value defeats page caches that would otherwise
         // hand back the cached logged-in header after the redirect.
         try {

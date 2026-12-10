@@ -26,6 +26,7 @@ async function call(method, path, body) {
     credentials: 'same-origin',
     headers: {
       'X-WP-Nonce': nonce,
+      ...getLogHeaders(path),
     },
   };
 
@@ -49,6 +50,89 @@ async function call(method, path, body) {
   }
 
   return { ok: res.ok, status: res.status, data: data || {} };
+}
+
+const LOG_GROUP_KEY = 'govettyBookingLogGroup';
+const LOG_GROUP_IDLE_MS = 30 * 60 * 1000;
+let fallbackLogGroupId = null;
+
+function createLogGroupId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
+    const random = Math.floor(Math.random() * 16);
+    return (char === 'x' ? random : (random & 0x3) | 0x8).toString(16);
+  });
+}
+
+function getLogGroupId() {
+  const now = Date.now();
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(LOG_GROUP_KEY) || 'null');
+    if (
+      stored &&
+      typeof stored.id === 'string' &&
+      /^[a-f0-9-]{36}$/i.test(stored.id) &&
+      now - stored.lastSeen < LOG_GROUP_IDLE_MS
+    ) {
+      stored.lastSeen = now;
+      sessionStorage.setItem(LOG_GROUP_KEY, JSON.stringify(stored));
+      return stored.id;
+    }
+
+    const group = { id: createLogGroupId(), lastSeen: now };
+    sessionStorage.setItem(LOG_GROUP_KEY, JSON.stringify(group));
+    return group.id;
+  } catch (e) {
+    if (!fallbackLogGroupId) fallbackLogGroupId = createLogGroupId();
+    return fallbackLogGroupId;
+  }
+}
+
+function rotateLogGroupId() {
+  const group = { id: createLogGroupId(), lastSeen: Date.now() };
+  fallbackLogGroupId = group.id;
+  try {
+    sessionStorage.setItem(LOG_GROUP_KEY, JSON.stringify(group));
+  } catch (e) {
+    // Keep the new ID in memory if this browser blocks session storage.
+  }
+}
+
+function getLogHeaders(path, screenOverride) {
+  return {
+    'X-Govetty-Log-Group-ID': getLogGroupId(),
+    'X-Govetty-Page': window.location.pathname,
+    'X-Govetty-Screen': screenOverride || getScreenForPath(path),
+  };
+}
+
+function getScreenForPath(path) {
+  const screens = {
+    'otp/start': 'phoneEntry',
+    'otp/verify': 'otpEntry',
+    register: 'registration',
+    'info/user': 'sessionCheck',
+    'customer/dashboard': 'personalArea',
+    'customer/phone-change-request': 'personalArea',
+    'info/breeds': 'registration',
+    'address/validate': 'registration',
+    'address/suggest': 'registration',
+    'address/place': 'registration',
+    'billing/plans': 'planSelection',
+    'billing/checkout': 'planSelection',
+    'slot/available': 'slotSelection',
+    'slot/reserve': 'slotSelection',
+    'slot/book': 'bookingConfirmation',
+    'customer/attach-pet': 'petRegistration',
+    'customer/detach-pet': 'personalArea',
+    'conference-token': 'personalArea',
+    'image/upload': 'petRegistration',
+    'image/assign': 'petProfile',
+    'billing/confirm-return': 'paymentReturn',
+  };
+  return screens[path.replace(/^\//, '')] || 'unknown';
 }
 
 export const api = {
@@ -75,7 +159,13 @@ export const api = {
       time_start: slot.time_start,
       time_end: slot.time_end,
     }),
-  slotBook: (petId, slotId) => call('POST', 'slot/book', { pet_id: petId, slot_id: slotId }),
+  slotBook: async (petId, slotId) => {
+    const result = await call('POST', 'slot/book', { pet_id: petId, slot_id: slotId });
+    if (result.ok && result.data.status === 'ok' && result.data.join_url) {
+      rotateLogGroupId();
+    }
+    return result;
+  },
   attachPet: (payload) => call('POST', 'customer/attach-pet', payload),
   detachPet: (petId) => call('POST', 'customer/detach-pet', { pet_id: petId }),
   conferenceToken: (petId) => call('GET', 'conference-token', { pet_id: petId }),
@@ -86,7 +176,7 @@ export const api = {
     return fetch(root + 'image/upload', {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { 'X-WP-Nonce': nonce },
+      headers: { 'X-WP-Nonce': nonce, ...getLogHeaders('image/upload') },
       body: form,
     }).then(async (res) => {
       const data = await res.json().catch(() => ({}));
@@ -101,7 +191,7 @@ export const api = {
     try {
       const res = await fetch(root + 'image/' + encodeURIComponent(imageId), {
         credentials: 'same-origin',
-        headers: { 'X-WP-Nonce': nonce },
+        headers: { 'X-WP-Nonce': nonce, ...getLogHeaders('image/get', 'petProfile') },
       });
       if (!res.ok) return null;
       return URL.createObjectURL(await res.blob());

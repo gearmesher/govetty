@@ -1124,6 +1124,7 @@ class Govetty_Rest_Routes {
 				'path'     => '/' . ltrim( $path, '/' ),
 				'mock'     => $mock,
 				'status'   => $result['code'] ?? null,
+				'is_error' => (int) ( $result['code'] ?? 0 ) >= 400,
 				'request'  => self::redact( $params ),
 				'response' => mb_substr( (string) $response, 0, 2000 ),
 			)
