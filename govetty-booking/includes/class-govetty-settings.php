@@ -13,6 +13,7 @@ class Govetty_Settings {
 
 	const OPTION_MOCK_MODE = 'govetty_booking_mock_mode';
 	const OPTION_LOGGING   = 'govetty_booking_enable_logging';
+	const OPTION_DUPLICATE_PET_NAME_CHECK = 'govetty_booking_duplicate_pet_name_check';
 
 	public static function init() {
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
@@ -27,15 +28,23 @@ class Govetty_Settings {
 		return '1' === get_option( self::OPTION_LOGGING, '0' );
 	}
 
+	public static function is_duplicate_pet_name_check_enabled() {
+		return '1' === get_option( self::OPTION_DUPLICATE_PET_NAME_CHECK, '1' );
+	}
+
 	public static function register_settings() {
 		register_setting( 'govetty_booking_settings', self::OPTION_MOCK_MODE, array( 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
 		register_setting( 'govetty_booking_settings', self::OPTION_LOGGING, array( 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
+		register_setting( 'govetty_booking_settings', self::OPTION_DUPLICATE_PET_NAME_CHECK, array( 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
 
 		add_settings_section( 'govetty_booking_main', 'Mock mode', array( __CLASS__, 'section_intro' ), 'govetty-booking-settings' );
 		add_settings_field( self::OPTION_MOCK_MODE, 'Enable mock mode', array( __CLASS__, 'field_mock_mode' ), 'govetty-booking-settings', 'govetty_booking_main' );
 
 		add_settings_section( 'govetty_booking_logging', 'Transaction logging', array( __CLASS__, 'section_logging_intro' ), 'govetty-booking-settings' );
 		add_settings_field( self::OPTION_LOGGING, 'Enable transaction logging', array( __CLASS__, 'field_logging' ), 'govetty-booking-settings', 'govetty_booking_logging' );
+
+		add_settings_section( 'govetty_booking_pet_validation', 'Pet validation', array( __CLASS__, 'section_pet_validation_intro' ), 'govetty-booking-settings' );
+		add_settings_field( self::OPTION_DUPLICATE_PET_NAME_CHECK, 'Plugin-side duplicate pet-name check', array( __CLASS__, 'field_duplicate_pet_name_check' ), 'govetty-booking-settings', 'govetty_booking_pet_validation' );
 	}
 
 	public static function sanitize_checkbox( $value ) {
@@ -74,7 +83,7 @@ class Govetty_Settings {
 	}
 
 	public static function section_logging_intro() {
-		echo '<p>Writes one plain-text log file per day -- API exchanges, OTP sends/verifications, registrations, checkout sessions '
+		echo '<p>Writes one plain-text log file per day -- API exchanges, OTP sends/verifications and successful logins, registrations, checkout sessions '
 			. 'and their success/cancel returns, bookings, and phone-change requests (approvals/rejections included) '
 			. '-- to <code>' . esc_html( str_replace( ABSPATH, '', Govetty_Logger::dir_path() ) ) . '</code>. '
 			. 'That folder lives alongside <code>wp-content/plugins/</code>, not inside this plugin\'s own folder, '
@@ -100,6 +109,21 @@ class Govetty_Settings {
 			. '<label><input type="checkbox" name="%1$s" value="1" %2$s> Enable transaction logging</label>',
 			esc_attr( self::OPTION_LOGGING ),
 			checked( self::is_logging_enabled(), true, false )
+		);
+	}
+
+	public static function section_pet_validation_intro() {
+		echo '<p>When enabled, the booking form blocks adding a pet whose name already exists on the customer\'s account, regardless of pet type. '
+			. 'When disabled, the form allows submission so you can test the API\'s duplicate-name validation on its own. '
+			. 'The plugin does not disable or bypass API validation.</p>';
+	}
+
+	public static function field_duplicate_pet_name_check() {
+		printf(
+			'<input type="hidden" name="%1$s" value="0">'
+			. '<label><input type="checkbox" name="%1$s" value="1" %2$s> Block duplicate pet names in the booking form</label>',
+			esc_attr( self::OPTION_DUPLICATE_PET_NAME_CHECK ),
+			checked( self::is_duplicate_pet_name_check_enabled(), true, false )
 		);
 	}
 

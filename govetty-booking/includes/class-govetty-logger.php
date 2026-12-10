@@ -129,7 +129,8 @@ class Govetty_Logger {
 			?? $data['customer_id']
 			?? $meta['customer_id']
 			?? null;
-		$customer_id_source = isset( $data['api_customer_id'] ) && null !== $data['api_customer_id']
+		$customer_id_source = ( isset( $data['api_customer_id'] ) && null !== $data['api_customer_id'] )
+			|| ( isset( $data['customer_id'] ) && null !== $data['customer_id'] )
 			? 'api_response'
 			: ( isset( $meta['customer_id'] ) ? 'session_metadata' : 'unavailable' );
 

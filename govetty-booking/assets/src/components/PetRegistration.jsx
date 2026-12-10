@@ -12,7 +12,11 @@ export default function PetRegistration({ breeds, pets = [], loading, error, onS
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
   const breedList = pet.type === 'dog' ? breeds.dog_breeds : breeds.cat_breeds;
-  const duplicatePet = findPetByName(pets, pet.name);
+  const duplicateCheckEnabled =
+    typeof window === 'undefined' || !window.GovettyBooking
+      ? true
+      : window.GovettyBooking.duplicatePetNameCheck !== false;
+  const duplicatePet = duplicateCheckEnabled ? findPetByName(pets, pet.name) : undefined;
 
   const updatePet = (field) => (event) =>
     setPet((current) => ({

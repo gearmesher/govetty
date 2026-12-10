@@ -200,6 +200,17 @@ class Govetty_Rest_Routes {
 				30 * DAY_IN_SECONDS
 			);
 
+			Govetty_Logger::log(
+				'login',
+				array(
+					'status'       => $result['code'],
+					'login_method' => 'otp',
+					'customer_id'  => $customer['customer_id'] ?? ( $customer['id'] ?? ( $result['body']['customer_id'] ?? null ) ),
+					'pet_count'    => count( $pets ),
+					'phone'        => $phone,
+				)
+			);
+
 			Govetty_Data_Store::upsert_customer(
 				$phone,
 				$customer['first_name'] ?? '',
