@@ -53,7 +53,9 @@ class Govetty_Logger {
 			$data['is_error'] = ( isset( $data['status'] ) && (int) $data['status'] >= 400 )
 				|| (bool) preg_match( '/(?:failed|error|rejected)$/i', (string) $event );
 		}
-		$data = array_merge( $data, self::request_context( $data ) );
+		$context = self::request_context( $data, $event );
+		$data    = self::redact_sensitive( $data );
+		$data    = array_merge( $data, $context );
 		$file = trailingslashit( $dir ) . gmdate( 'Y-m-d' ) . '.txt';
 		$line = sprintf(
 			'[%s] %s %s',
@@ -87,7 +89,7 @@ class Govetty_Logger {
 		return null;
 	}
 
-	private static function request_context( $data ) {
+	private static function request_context( $data, $event ) {
 		if ( null === self::$request_id ) {
 			self::$request_id = wp_generate_uuid4();
 		}
@@ -114,16 +116,135 @@ class Govetty_Logger {
 			$screen = null;
 		}
 
-		$phone = $data['phone'] ?? ( $data['request']['phone'] ?? '' );
-		$token = Govetty_Customer_Session::get_token();
+		$request = is_array( $data['request'] ?? null ) ? $data['request'] : array();
+		$token   = (string) ( $request['customer_token'] ?? Govetty_Customer_Session::get_token() );
+		$meta    = $token ? get_transient( 'govetty_token_meta_' . md5( $token ) ) : false;
+		$meta    = is_array( $meta ) ? $meta : array();
+		$phone   = (string) ( $data['phone'] ?? ( $request['phone'] ?? ( $meta['phone'] ?? '' ) ) );
+		$digits  = preg_replace( '/\D+/', '', $phone );
+		$ip      = (string) ( $data['ip'] ?? ( $request['user_ip'] ?? '' ) );
+		$issued = absint( $meta['token_issued_at'] ?? 0 );
+		$expires = $issued ? $issued + ( 30 * DAY_IN_SECONDS ) : 0;
+		$api_customer_id = $data['api_customer_id']
+			?? $data['customer_id']
+			?? $meta['customer_id']
+			?? null;
+		$customer_id_source = isset( $data['api_customer_id'] ) && null !== $data['api_customer_id']
+			? 'api_response'
+			: ( isset( $meta['customer_id'] ) ? 'session_metadata' : 'unavailable' );
+
+		$token_validity = 'not_checked';
+		$token_expired  = null;
+		if ( 'api_exchange' === $event && $token ) {
+			$token_validity = self::api_token_validity( $data );
+			if ( 'accepted' === $token_validity ) {
+				$token_expired = false;
+			} elseif ( 'explicitly_expired' === $token_validity ) {
+				$token_expired = true;
+			}
+		}
 
 		return array(
-			'log_group_id' => $group_id,
-			'request_id'   => self::$request_id,
-			'page'         => $page,
-			'screen'       => $screen,
-			'customer_ref' => self::customer_reference( $phone, $token ),
+			'log_group_id'             => $group_id,
+			'request_id'               => self::$request_id,
+			'page'                     => $page,
+			'screen'                   => $screen,
+			'customer_ref'             => self::customer_reference( $phone, $token ),
+			'customer_ref_source'      => $digits ? 'phone' : ( $token ? 'token' : null ),
+			'phone_last4'              => $digits ? substr( $digits, -4 ) : null,
+			'ip_ref'                   => $ip ? substr( hash_hmac( 'sha256', $ip, wp_salt( 'auth' ) ), 0, 16 ) : null,
+			'token_present'            => (bool) $token,
+			'token_ref'                => $token ? substr( hash_hmac( 'sha256', $token, wp_salt( 'auth' ) ), 0, 16 ) : null,
+			'token_meta_found'         => (bool) $meta,
+			'token_age_seconds'        => $issued ? max( 0, time() - $issued ) : null,
+			'plugin_cookie_expires_at' => $expires ? gmdate( 'c', $expires ) : null,
+			'plugin_cookie_lifetime'   => $expires ? ( time() <= $expires ? 'within_plugin_30_day_lifetime' : 'past_plugin_expiry' ) : 'unknown',
+			'api_token_validity'       => $token_validity,
+			'api_token_expired'        => $token_expired,
+			'api_customer_id'          => null !== $api_customer_id ? sanitize_text_field( (string) $api_customer_id ) : null,
+			'api_customer_id_source'   => $customer_id_source,
 		);
+	}
+
+	private static function api_token_validity( $data ) {
+		$status   = (int) ( $data['status'] ?? 0 );
+		$response = $data['response'] ?? '';
+		$body     = is_string( $response ) ? json_decode( $response, true ) : $response;
+		$message  = is_array( $body )
+			? strtolower( (string) ( $body['message'] ?? $body['error'] ?? '' ) )
+			: strtolower( (string) $response );
+
+		if ( preg_match( '/(?:token|session)[^.\n]{0,30}expired|expired[^.\n]{0,30}(?:token|session)/', $message ) ) {
+			return 'explicitly_expired';
+		}
+		if ( false !== strpos( $message, 'customer_not_found' ) ) {
+			return 'rejected_customer_not_found';
+		}
+		if ( is_array( $body ) && ( 'error' === strtolower( (string) ( $body['status'] ?? '' ) ) || ! empty( $body['error'] ) ) ) {
+			return 'rejected_reason_unknown';
+		}
+		if ( $status >= 200 && $status < 400 ) {
+			return 'accepted';
+		}
+		if ( $status >= 400 ) {
+			return 'rejected_reason_unknown';
+		}
+
+		return 'unknown';
+	}
+
+	private static function redact_sensitive( $data, $parent_key = '' ) {
+		if ( ! is_array( $data ) ) {
+			return $data;
+		}
+
+		$sensitive_keys = array(
+			'address',
+			'address_line_1',
+			'address_line_2',
+			'api_token',
+			'birth_date',
+			'chip',
+			'city',
+			'code',
+			'contact_phone',
+			'customer_token',
+			'customer_name',
+			'date_of_birth',
+			'dob',
+			'email',
+			'first_name',
+			'formatted_address',
+			'full_name',
+			'gender',
+			'ip',
+			'last_name',
+			'mobile',
+			'name',
+			'phone',
+			'pet_name',
+			'postal_code',
+			'postcode',
+			'street',
+			'telephone',
+			'token',
+			'user_ip',
+			'zip',
+		);
+		foreach ( $data as $key => $value ) {
+			$key_name = is_string( $key ) ? strtolower( $key ) : '';
+			if ( in_array( $key_name, $sensitive_keys, true ) || 'customer_id' === $key_name || ( 'customer' === $parent_key && 'id' === $key_name ) ) {
+				$data[ $key ] = '[redacted]';
+			} elseif ( 'response' === $key_name && is_string( $value ) ) {
+				$decoded     = json_decode( $value, true );
+				$data[ $key ] = is_array( $decoded )
+					? wp_json_encode( self::redact_sensitive( $decoded ) )
+					: $value;
+			} elseif ( is_array( $value ) ) {
+				$data[ $key ] = self::redact_sensitive( $value, $key_name );
+			}
+		}
+		return $data;
 	}
 
 	public static function dir_path() {

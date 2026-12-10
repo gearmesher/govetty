@@ -114,7 +114,7 @@ class Govetty_Rest_Routes {
 			// a wrong base URL from an undeployed route. No OTP or token is
 			// in this POST's response, so this is safe to write out.
 			$log['endpoint'] = $result['endpoint'] ?? null;
-			$log['response'] = mb_substr( (string) ( $result['raw'] ?? '' ), 0, 300 );
+			$log['response'] = self::redact( mb_substr( (string) ( $result['raw'] ?? '' ), 0, 300 ) );
 		}
 		Govetty_Logger::log( 'otp_start', $log );
 
@@ -190,10 +190,12 @@ class Govetty_Rest_Routes {
 			set_transient(
 				'govetty_token_meta_' . md5( $token ),
 				array(
-					'phone'      => $phone,
-					'first_name' => $customer['first_name'] ?? '',
-					'last_name'  => $customer['last_name'] ?? '',
-					'pets'       => $pets,
+					'phone'          => $phone,
+					'first_name'     => $customer['first_name'] ?? '',
+					'last_name'      => $customer['last_name'] ?? '',
+					'customer_id'    => $customer['customer_id'] ?? ( $customer['id'] ?? ( $result['body']['customer_id'] ?? null ) ),
+					'token_issued_at' => time(),
+					'pets'           => $pets,
 				),
 				30 * DAY_IN_SECONDS
 			);
@@ -1116,6 +1118,10 @@ class Govetty_Rest_Routes {
 
 		$response = null !== ( $result['body'] ?? null ) ? self::redact( $result['body'] ) : (string) ( $result['raw'] ?? '' );
 		$response = is_string( $response ) ? $response : wp_json_encode( $response );
+		$customer    = $result['body']['customer'] ?? array();
+		$customer_id = is_array( $customer )
+			? ( $customer['customer_id'] ?? ( $customer['id'] ?? ( $result['body']['customer_id'] ?? null ) ) )
+			: ( $result['body']['customer_id'] ?? null );
 
 		Govetty_Logger::log(
 			'api_exchange',
@@ -1125,6 +1131,7 @@ class Govetty_Rest_Routes {
 				'mock'     => $mock,
 				'status'   => $result['code'] ?? null,
 				'is_error' => (int) ( $result['code'] ?? 0 ) >= 400,
+				'api_customer_id' => $customer_id,
 				'request'  => self::redact( $params ),
 				'response' => mb_substr( (string) $response, 0, 2000 ),
 			)
@@ -1135,16 +1142,53 @@ class Govetty_Rest_Routes {
 	 * Recursively masks secret-bearing keys. `code` is the OTP; the token
 	 * keys are the per-customer session token (rotates on every verify).
 	 */
-	private static function redact( $data ) {
+	private static function redact( $data, $parent_key = '' ) {
+		if ( is_string( $data ) ) {
+			$decoded = json_decode( $data, true );
+			return is_array( $decoded ) ? self::redact( $decoded ) : '[non_json_response]';
+		}
 		if ( ! is_array( $data ) ) {
 			return $data;
 		}
-		$secret_keys = array( 'code', 'token', 'customer_token', 'api_token' );
+		$secret_keys = array(
+			'address',
+			'address_line_1',
+			'address_line_2',
+			'api_token',
+			'birth_date',
+			'chip',
+			'city',
+			'code',
+			'contact_phone',
+			'customer_name',
+			'customer_token',
+			'date_of_birth',
+			'dob',
+			'email',
+			'first_name',
+			'formatted_address',
+			'full_name',
+			'gender',
+			'ip',
+			'last_name',
+			'mobile',
+			'name',
+			'phone',
+			'pet_name',
+			'postal_code',
+			'postcode',
+			'street',
+			'telephone',
+			'token',
+			'user_ip',
+			'zip',
+		);
 		foreach ( $data as $key => $value ) {
-			if ( is_string( $key ) && in_array( strtolower( $key ), $secret_keys, true ) ) {
+			$key_name = is_string( $key ) ? strtolower( $key ) : '';
+			if ( in_array( $key_name, $secret_keys, true ) || 'customer_id' === $key_name || ( 'customer' === $parent_key && 'id' === $key_name ) ) {
 				$data[ $key ] = '[redacted]';
 			} elseif ( is_array( $value ) ) {
-				$data[ $key ] = self::redact( $value );
+				$data[ $key ] = self::redact( $value, $key_name );
 			}
 		}
 		return $data;

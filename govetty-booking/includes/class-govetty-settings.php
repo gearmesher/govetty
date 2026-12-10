@@ -74,17 +74,22 @@ class Govetty_Settings {
 	}
 
 	public static function section_logging_intro() {
-		echo '<p>Writes one plain-text log file per day -- OTP sends/verifications, registrations, checkout sessions '
+		echo '<p>Writes one plain-text log file per day -- API exchanges, OTP sends/verifications, registrations, checkout sessions '
 			. 'and their success/cancel returns, bookings, and phone-change requests (approvals/rejections included) '
 			. '-- to <code>' . esc_html( str_replace( ABSPATH, '', Govetty_Logger::dir_path() ) ) . '</code>. '
 			. 'That folder lives alongside <code>wp-content/plugins/</code>, not inside this plugin\'s own folder, '
 			. 'so updating the plugin never touches or clears it.</p>'
 			. '<p>Each entry includes a request ID. Frontend activity also includes a log group ID, page path, '
-			. 'and screen name so related requests can be found together. The customer reference is a one-way '
-			. 'hash, not a phone number. Group IDs follow activity in the same browser tab, rotate after a '
-			. 'successful booking or logout, and expire after 30 minutes of inactivity.</p>'
-			. '<p class="description">Entries can include customer phone numbers and names (the same data already '
-			. 'stored in this plugin\'s own tables -- see the Customers screen). The folder is locked down from '
+			. 'and screen name so related requests can be found together. Customer references and token references '
+			. 'are one-way hashes. Phone numbers, names, email addresses, addresses, IP addresses, API tokens, '
+			. 'and OTP codes are redacted; the last four phone digits and API customer ID may be logged for support '
+			. 'correlation. API token expiry is reported only when the API explicitly says it expired; '
+			. '<code>customer_not_found</code> does not prove expiration. The log also records token age when '
+			. 'the plugin has a known token issue time, and the plugin\'s own 30-day cookie expiry estimate. Group IDs '
+			. 'follow activity in the same browser tab, rotate after a successful booking or logout, and expire '
+			. 'after 30 minutes of inactivity.</p>'
+			. '<p class="description">The API customer ID is an account identifier (not an authentication secret), '
+			. 'but should still be treated as personal data. Restrict access to these logs. The folder is locked down from '
 			. 'direct web access via <code>.htaccess</code>, which protects it on Apache; if this site runs on '
 			. 'Nginx, ask whoever manages the server to add an equivalent deny rule for that path.</p>';
 	}
