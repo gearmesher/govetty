@@ -131,6 +131,8 @@ function getScreenForPath(path) {
     'image/upload': 'petRegistration',
     'image/assign': 'petProfile',
     'billing/confirm-return': 'paymentReturn',
+    'billing/change-card': 'personalArea',
+    'billing/card-update-status': 'personalArea',
   };
   return screens[path.replace(/^\//, '')] || 'unknown';
 }
@@ -203,6 +205,8 @@ export const api = {
     call('POST', 'image/assign', { image_id: imageId, pet_id: petId }),
   confirmReturn: (checkoutRef, outcome) =>
     call('POST', 'billing/confirm-return', { checkout_ref: checkoutRef, outcome }),
+  changeCard: () => call('POST', 'billing/change-card'),
+  cardUpdateStatus: (sessionId) => call('GET', 'billing/card-update-status', { session_id: sessionId }),
 };
 
 // -----------------------------------------------------------------------

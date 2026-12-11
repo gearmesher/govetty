@@ -251,6 +251,65 @@ function addPetUrl() {
   return base + (base.includes('?') ? '&' : '?') + 'govetty_action=add_pet';
 }
 
+// The CRM builds its own success/cancel addresses from the single
+// return_url the change-card request sends it (return_url?card_update=
+// success&session_id=... or ?card_update=canceled) -- these just land back
+// on this same page, so read and clear them once rather than routing
+// through index.jsx like the booking flow's govetty_step does.
+const CARD_UPDATE_POLL_MS = 2500;
+const CARD_UPDATE_MAX_POLLS = 8;
+
+function clearCardUpdateParams() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete('card_update');
+  url.searchParams.delete('session_id');
+  window.history.replaceState({}, '', url.toString());
+}
+
+// card_update/session_id round-trip through the URL, which the client's
+// own spec notes "can be changed by anyone" -- this is the real
+// confirmation, polling while the CRM is still mid-update.
+async function pollCardUpdateStatus(sessionId, attempt, setCardUpdate) {
+  const res = await api.cardUpdateStatus(sessionId);
+  if (!res.ok || res.data.status !== 'ok') {
+    setCardUpdate({ kind: 'try_again' });
+    return;
+  }
+  const { card_update: cardUpdateState, payment_due: paymentDue } = res.data;
+  if (cardUpdateState === 'completed') {
+    setCardUpdate({ kind: 'completed', paymentDue: !!paymentDue });
+  } else if (cardUpdateState === 'processing' && attempt < CARD_UPDATE_MAX_POLLS) {
+    window.setTimeout(() => pollCardUpdateStatus(sessionId, attempt + 1, setCardUpdate), CARD_UPDATE_POLL_MS);
+  } else {
+    setCardUpdate({ kind: 'try_again' });
+  }
+}
+
+function CardUpdateBanner({ cardUpdate }) {
+  if (!cardUpdate) return null;
+  if (cardUpdate.kind === 'checking') {
+    return <Loading label="Confirming your card update…" />;
+  }
+  if (cardUpdate.kind === 'completed') {
+    return (
+      <p className="gv-hint gv-pa-card-msg">
+        Your card was updated.
+        {cardUpdate.paymentDue ? ' Your outstanding balance is being charged to it now.' : ''}
+      </p>
+    );
+  }
+  if (cardUpdate.kind === 'canceled') {
+    return <p className="gv-hint gv-pa-card-msg">The card was not updated. Your current card stays in use.</p>;
+  }
+  if (cardUpdate.kind === 'try_again') {
+    return <p className="gv-hint gv-pa-card-msg">We couldn't confirm the card update.</p>;
+  }
+  if (cardUpdate.kind === 'error') {
+    return <p className="gv-hint gv-pa-card-msg">{errorMessage(cardUpdate.code)}</p>;
+  }
+  return null;
+}
+
 export default function PersonalArea() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -260,6 +319,35 @@ export default function PersonalArea() {
   const [phoneRequest, setPhoneRequest] = useState(null);
   const [bookingTimezone, setBookingTimezone] = useState('');
   const [clock, setClock] = useState(Date.now());
+  const [cardUpdate, setCardUpdate] = useState(null);
+  const [cardBusy, setCardBusy] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const outcome = params.get('card_update');
+    if (!outcome) return;
+    const sessionId = params.get('session_id');
+    clearCardUpdateParams();
+
+    if (outcome === 'canceled') {
+      setCardUpdate({ kind: 'canceled' });
+    } else if (outcome === 'success' && sessionId) {
+      setCardUpdate({ kind: 'checking' });
+      pollCardUpdateStatus(sessionId, 0, setCardUpdate);
+    }
+  }, []);
+
+  const handleChangeCard = async () => {
+    setCardBusy(true);
+    setCardUpdate(null);
+    const res = await api.changeCard();
+    if (res.ok && res.data.url) {
+      window.location.href = res.data.url;
+    } else {
+      setCardBusy(false);
+      setCardUpdate({ kind: 'error', code: res.data.message });
+    }
+  };
 
   useEffect(() => {
     const interval = window.setInterval(() => setClock(Date.now()), 60 * 1000);
@@ -372,6 +460,19 @@ export default function PersonalArea() {
 
           <section className="gv-pa-section">
             <h2 className="gv-pa-heading">Payments &amp; subscriptions</h2>
+            <div className="gv-pa-card-update">
+              <CardUpdateBanner cardUpdate={cardUpdate} />
+              {cardUpdate?.kind !== 'checking' && (
+                <button
+                  type="button"
+                  className="gv-btn gv-btn-secondary gv-pa-change-card"
+                  onClick={handleChangeCard}
+                  disabled={cardBusy}
+                >
+                  {cardBusy ? 'Redirecting…' : 'Change card'}
+                </button>
+              )}
+            </div>
             {payments.length === 0 ? (
               <p className="gv-subtitle">No payment history on this account yet.</p>
             ) : (

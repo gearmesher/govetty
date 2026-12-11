@@ -43,6 +43,8 @@ class Govetty_Rest_Routes {
 			array( 'GET', '/image/(?P<image_id>\\d+)', array( __CLASS__, 'image_get' ) ),
 			array( 'POST', '/image/assign', array( __CLASS__, 'image_assign' ) ),
 			array( 'POST', '/billing/confirm-return', array( __CLASS__, 'billing_confirm_return' ) ),
+			array( 'POST', '/billing/change-card', array( __CLASS__, 'billing_change_card' ) ),
+			array( 'GET', '/billing/card-update-status', array( __CLASS__, 'billing_card_update_status' ) ),
 		);
 
 		foreach ( $routes as $route ) {
@@ -757,6 +759,73 @@ class Govetty_Rest_Routes {
 		}
 
 		return new WP_REST_Response( array( 'status' => 'ok' ), 200 );
+	}
+
+	/**
+	 * "Change card" from the Personal Area: hands back a Stripe-hosted
+	 * payment-method-update session the browser redirects to. Per the
+	 * client's spec, the CRM derives its own success/cancel return
+	 * addresses from the single return_url we send it (appending
+	 * ?card_update=success&session_id=... or ?card_update=canceled), so
+	 * unlike billing_checkout() above there's only one URL to build here.
+	 *
+	 * personal_area_page_url() is the exact address that needs to be on
+	 * the Stripe return-domain allow-list, same caveat as
+	 * booking_page_url() for checkout -- see that method's note.
+	 *
+	 * Possible 422s from the CRM: invalid_return_url, no_recurring_subscription
+	 * (customer has no monthly/annual plan), no_stripe_customer -- passed
+	 * through as-is so the client can show a specific message.
+	 */
+	public static function billing_change_card( WP_REST_Request $request ) {
+		$token = Govetty_Customer_Session::get_token();
+		if ( ! $token ) {
+			return self::unauthenticated();
+		}
+
+		$result = self::api_request(
+			'POST',
+			'/billing/createPaymentMethodUpdateSession',
+			array(
+				'customer_token' => $token,
+				'return_url'     => self::personal_area_page_url(),
+			)
+		);
+
+		if ( 200 === $result['code'] ) {
+			Govetty_Logger::log( 'card_update_started', array() );
+		}
+
+		return self::passthrough( $result );
+	}
+
+	/**
+	 * Confirms the outcome of a card-update session with the CRM -- the
+	 * client's own note is that card_update/session_id on the return URL
+	 * "can be changed by anyone", so the frontend calls this rather than
+	 * trusting those query params directly. Mirrors
+	 * paymentMethodUpdateStatus's response shape: card_update is one of
+	 * completed/processing/open/expired, and payment_due flags an
+	 * outstanding renewal still being charged to the new card.
+	 */
+	public static function billing_card_update_status( WP_REST_Request $request ) {
+		$token = Govetty_Customer_Session::get_token();
+		if ( ! $token ) {
+			return self::unauthenticated();
+		}
+
+		$session_id = sanitize_text_field( (string) $request->get_param( 'session_id' ) );
+
+		$result = self::api_request(
+			'GET',
+			'/billing/paymentMethodUpdateStatus',
+			array(
+				'customer_token' => $token,
+				'session_id'     => $session_id,
+			)
+		);
+
+		return self::passthrough( $result );
 	}
 
 	// ---------------------------------------------------------------------

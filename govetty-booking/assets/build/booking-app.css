@@ -766,6 +766,18 @@
   display: inline-block;
 }
 
+.gv-pa-card-update {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+}
+
+.gv-pa-card-msg {
+  margin: 0;
+}
+
 .gv-pa-table-wrap {
   overflow-x: auto;
 }

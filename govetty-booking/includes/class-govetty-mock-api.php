@@ -101,6 +101,12 @@ class Govetty_Mock_Api {
 			case '/billing/createCheckoutSession':
 				return self::checkout_session( $params );
 
+			case '/billing/createPaymentMethodUpdateSession':
+				return self::card_update_session( $params );
+
+			case '/billing/paymentMethodUpdateStatus':
+				return self::card_update_status( $params );
+
 			case '/slot/getAvailable':
 				return self::ok(
 					array(
@@ -570,6 +576,56 @@ class Govetty_Mock_Api {
 			array(
 				'status'       => 'ok',
 				'checkout_url' => $checkout_url,
+			)
+		);
+	}
+
+	/**
+	 * Same interstitial trick as checkout_session() above, but for the
+	 * "Change card" flow: no real Stripe session, so card_update_session()
+	 * points url at Govetty_Mock_Checkout's card-update page and stashes
+	 * the real return_url in a transient keyed by session_id. The status
+	 * (open/completed) lives in that same transient so
+	 * card_update_status() below can report it back.
+	 */
+	private static function card_update_session( $params ) {
+		$session_id = wp_generate_password( 24, false, false );
+
+		set_transient(
+			'govetty_mock_card_update_' . $session_id,
+			array(
+				'return_url' => $params['return_url'] ?? home_url( '/' ),
+				'status'     => 'open',
+			),
+			30 * MINUTE_IN_SECONDS
+		);
+
+		$url = add_query_arg(
+			array(
+				'govetty_mock_card_update' => '1',
+				'session'                  => $session_id,
+			),
+			home_url( '/' )
+		);
+
+		return self::ok(
+			array(
+				'status'     => 'ok',
+				'url'        => $url,
+				'expires_at' => time() + DAY_IN_SECONDS,
+			)
+		);
+	}
+
+	private static function card_update_status( $params ) {
+		$session_id = (string) ( $params['session_id'] ?? '' );
+		$data       = $session_id ? get_transient( 'govetty_mock_card_update_' . $session_id ) : false;
+
+		return self::ok(
+			array(
+				'status'      => 'ok',
+				'card_update' => $data ? $data['status'] : 'expired',
+				'payment_due' => false,
 			)
 		);
 	}
