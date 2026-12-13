@@ -831,12 +831,29 @@
     white-space: nowrap;
   }
 
-  /* As in the mockup, the account/logout block and the "Client portal"
-     label don't fit the horizontal mobile nav row -- if the sitewide
-     [govetty_login] widget is also placed in the theme header, logging
-     out stays reachable there even with this hidden. */
-  .gv-pa-sidenav-foot,
+  /* The mockup drops the account/logout block entirely on mobile, but
+     the theme's own header (and whatever sitewide logout control might
+     live in it) is hidden on this page too -- so unlike the mockup,
+     logout has to stay reachable here. Folded into the scrollable nav
+     row instead of its own full-width block. */
   .gv-pa-sidenav-label {
+    display: none;
+  }
+
+  .gv-pa-sidenav-foot {
+    margin-top: 0;
+    margin-left: auto;
+    padding: 0 0 0 10px;
+    border-top: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .gv-pa-sidenav-name,
+  .gv-pa-sidenav-role {
     display: none;
   }
 
@@ -1432,16 +1449,24 @@ details.gv-pa-faq p {
   }
 }
 
-/* Theme footer -- hidden only on this plugin's own pages (index.jsx adds
-   body.govetty-app-page only when the booking or Personal Area React
-   root is actually on the page), never site-wide. This is a best-effort
-   list of the markup most WordPress themes use for their site footer; if
-   your theme's footer doesn't match one of these selectors, it won't be
-   caught here -- open it in the browser, find the footer's own class or
-   id in the inspector, and add it to this list. This stylesheet itself
-   is also only enqueued on these same pages (see
-   Govetty_Shortcodes::maybe_enqueue_assets()), so none of this reaches
-   any other page even before the body class is considered. */
+/* Theme header & footer -- hidden only on this plugin's own pages
+   (index.jsx adds body.govetty-app-page only when the booking or
+   Personal Area React root is actually on the page), never site-wide.
+   The app supplies its own top bar (.gv-topbar, a <div> rather than a
+   <header>, so it's never caught by the "header" selector below) in
+   place of the theme's. This is a best-effort list of the markup most
+   WordPress themes use for their site header/footer; if your theme's
+   doesn't match one of these selectors, it won't be caught here -- open
+   it in the browser, find its real class or id in the inspector, and add
+   it to this list. This stylesheet itself is also only enqueued on these
+   same pages (see Govetty_Shortcodes::maybe_enqueue_assets()), so none
+   of this reaches any other page even before the body class is
+   considered. */
+body.govetty-app-page header,
+body.govetty-app-page #masthead,
+body.govetty-app-page .site-header,
+body.govetty-app-page header.site-header,
+body.govetty-app-page .elementor-location-header,
 body.govetty-app-page footer,
 body.govetty-app-page #colophon,
 body.govetty-app-page .site-footer,
