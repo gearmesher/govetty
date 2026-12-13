@@ -32,6 +32,10 @@ wp-config.php
 # Log files
 *.log
 
+# Node dependencies (govetty-booking/assets/package.json) -- reinstall with
+# `npm install`, never commit.
+node_modules/
+
 # htaccess
 /.htaccess
 
