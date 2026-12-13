@@ -563,27 +563,100 @@
 /* Personal Area dashboard --------------------------------------------------- */
 
 .gv-shell-wide {
-  max-width: 720px;
+  max-width: 960px;
 }
 
-.gv-pa-section {
-  margin-top: 8px;
-  padding-top: 24px;
-  border-top: 1px solid var(--gv-border);
+.gv-pa-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
 }
 
-.gv-pa-section:first-of-type {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: none;
+.gv-pa-sidenav {
+  width: 200px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.gv-pa-heading {
+.gv-pa-nav-btn {
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: var(--gv-radius-sm);
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--gv-text);
+  cursor: pointer;
+}
+
+.gv-pa-nav-btn:hover {
+  background: var(--gv-sand-100);
+}
+
+.gv-pa-nav-btn.active {
+  background: var(--gv-primary-tint);
+  color: var(--gv-primary);
+}
+
+.gv-pa-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.gv-pa-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.gv-pa-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  background: var(--gv-surface);
+  border: 1px solid var(--gv-border);
+  border-radius: var(--gv-radius);
+  padding: 16px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.gv-pa-stat-card:hover {
+  border-color: var(--gv-primary);
+}
+
+.gv-pa-stat-number {
   font-family: var(--gv-font-display);
-  font-size: 18px;
+  font-size: 28px;
   font-weight: 800;
-  margin: 0 0 14px;
   color: var(--gv-heading);
+}
+
+.gv-pa-stat-label {
+  font-size: 13px;
+  color: var(--gv-text-muted);
+}
+
+@media (max-width: 700px) {
+  .gv-pa-layout {
+    display: block;
+  }
+
+  .gv-pa-sidenav {
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    margin-bottom: 18px;
+  }
+
+  .gv-pa-nav-btn {
+    white-space: nowrap;
+  }
 }
 
 .gv-pa-account-grid {

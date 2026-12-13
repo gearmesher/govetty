@@ -28,6 +28,18 @@ const STATUS_LABELS = {
   returned_cancelled: 'Checkout cancelled',
 };
 
+// Sidebar nav -- kept to screens this widget actually has real data and
+// behavior for. (A client-portal mockup this was modeled after also had
+// Appointments history, Medical Records, Notifications and Help &
+// Support tabs, but none of those have a backend yet -- adding them here
+// would mean shipping buttons that look real but don't do anything.)
+const NAV_ITEMS = [
+  { key: 'overview', label: 'Overview' },
+  { key: 'pets', label: 'My Pets' },
+  { key: 'billing', label: 'Subscriptions & Payments' },
+  { key: 'account', label: 'Account' },
+];
+
 function formatPrice(cents) {
   if (cents === null || cents === undefined) return '—';
   return `$${(cents / 100).toFixed(2)}`;
@@ -321,6 +333,7 @@ export default function PersonalArea() {
   const [clock, setClock] = useState(Date.now());
   const [cardUpdate, setCardUpdate] = useState(null);
   const [cardBusy, setCardBusy] = useState(false);
+  const [screen, setScreen] = useState('overview');
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -328,6 +341,10 @@ export default function PersonalArea() {
     if (!outcome) return;
     const sessionId = params.get('session_id');
     clearCardUpdateParams();
+    // The Change card button only lives on the Subscriptions & Payments
+    // screen, so land there on return from Stripe -- otherwise the
+    // confirmation banner would update state the customer can't see.
+    setScreen('billing');
 
     if (outcome === 'canceled') {
       setCardUpdate({ kind: 'canceled' });
@@ -374,6 +391,9 @@ export default function PersonalArea() {
     setPets((prev) => prev.map((p) => (p.id === petId ? { ...p, image_id: imageId } : p)));
   };
   const today = dateInTimezone(bookingTimezone, clock);
+  const isBooked = (pet) => !!pet.is_booked && !!pet.appointment_date && pet.appointment_date >= today;
+  const upcomingCount = pets.filter(isBooked).length;
+  const activePlanCount = pets.filter((p) => p.subscription_active).length;
 
   return (
     <Shell eyebrow="Personal Area" wide>
@@ -393,124 +413,171 @@ export default function PersonalArea() {
       ) : error ? (
         <ErrorBanner code={error} />
       ) : (
-        <>
-          <section className="gv-pa-section">
-            <h2 className="gv-pa-heading">Account</h2>
-            <dl className="gv-pa-account-grid">
-              <dt>Name</dt>
-              <dd>
-                {customer?.first_name} {customer?.last_name}
-              </dd>
-              {customer?.phone ? (
-                <>
-                  <dt>Phone</dt>
-                  <PhoneEditor phone={customer.phone} phoneRequest={phoneRequest} onSubmitted={setPhoneRequest} />
-                </>
-              ) : null}
-            </dl>
-          </section>
+        <div className="gv-pa-layout">
+          <nav className="gv-pa-sidenav">
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={`gv-pa-nav-btn${screen === item.key ? ' active' : ''}`}
+                onClick={() => setScreen(item.key)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
 
-          <section className="gv-pa-section">
-            <h2 className="gv-pa-heading">Your pets</h2>
-            {pets.length === 0 ? (
-              <p className="gv-subtitle">We couldn't find any pets on your account.</p>
-            ) : null}
-            <div className="gv-pa-pet-list">
-              {pets.map((pet) => {
-                const booked = !!pet.is_booked && !!pet.appointment_date && pet.appointment_date >= today;
-                const subscription = formatPetSubscription(pet);
-                return (
-                  <div key={pet.id} className="gv-pa-pet-card">
-                    <PetImageUpload pet={pet} booked={booked} onUpdated={handlePetImageUpdated} />
-                    <div className="gv-pa-pet-info">
-                      <p className="gv-pa-pet-name">{pet.name}</p>
-                      <p className="gv-pa-pet-meta">{pet.type === 'dog' ? 'Dog' : pet.type === 'cat' ? 'Cat' : pet.type}</p>
-                      <p className="gv-pa-pet-meta">
-                        {pet.token_amount > 0
-                          ? `${pet.token_amount} call${pet.token_amount === 1 ? '' : 's'} available`
-                          : 'No calls available'}
-                      </p>
-                      {subscription && <p className="gv-pa-pet-meta">{subscription}</p>}
-                      {booked && (
-                        <p className="gv-pa-pet-meta">
-                          Appointment: {formatAppointmentDate(pet.appointment_date)}
-                          {pet.appointment_time_start ? `, ${pet.appointment_time_start}` : ''}
-                          {pet.appointment_time_end ? `–${pet.appointment_time_end}` : ''}
-                        </p>
-                      )}
-                    </div>
-                    {booked ? (
-                      <button className="gv-btn gv-btn-primary gv-pa-pet-book" type="button" disabled>
-                        Book
-                      </button>
-                    ) : (
-                      <a className="gv-btn gv-btn-primary gv-pa-pet-book" href={bookUrl(pet.id)}>
-                        Book
-                      </a>
-                    )}
-                  </div>
-                );
-              })}
-              <a className="gv-pa-add-pet" href={addPetUrl()}>
-                <span className="gv-pa-add-pet-icon" aria-hidden="true">+</span>
-                <span>Book another pet</span>
-              </a>
-            </div>
-          </section>
-
-          <section className="gv-pa-section">
-            <h2 className="gv-pa-heading">Payments &amp; subscriptions</h2>
-            <div className="gv-pa-card-update">
-              <CardUpdateBanner cardUpdate={cardUpdate} />
-              {cardUpdate?.kind !== 'checking' && (
-                <button
-                  type="button"
-                  className="gv-btn gv-btn-secondary gv-pa-change-card"
-                  onClick={handleChangeCard}
-                  disabled={cardBusy}
-                >
-                  {cardBusy ? 'Redirecting…' : 'Change card'}
-                </button>
-              )}
-            </div>
-            {payments.length === 0 ? (
-              <p className="gv-subtitle">No payment history on this account yet.</p>
-            ) : (
-              <div className="gv-pa-table-wrap">
-                <table className="gv-pa-table">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Pet</th>
-                      <th>Plan</th>
-                      <th>Amount</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {payments.map((row, i) => (
-                      <tr key={i}>
-                        <td>{formatDate(row.created_at)}</td>
-                        <td>{row.pet_name || '—'}</td>
-                        <td>{PLAN_NAMES[row.plan_key] || row.plan_key}</td>
-                        <td>{formatPrice(row.price_cents)}</td>
-                        <td>
-                          <span className={`gv-pa-status gv-pa-status-${row.status}`}>
-                            {STATUS_LABELS[row.status] || row.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+          <div className="gv-pa-content">
+            {screen === 'overview' && (
+              <>
+                <h1 className="gv-title">Welcome back, {customer?.first_name}!</h1>
+                <p className="gv-subtitle">Here's a quick look at your account.</p>
+                <div className="gv-pa-stats">
+                  <button type="button" className="gv-pa-stat-card" onClick={() => setScreen('pets')}>
+                    <span className="gv-pa-stat-number">{pets.length}</span>
+                    <span className="gv-pa-stat-label">Your pets</span>
+                  </button>
+                  <button type="button" className="gv-pa-stat-card" onClick={() => setScreen('pets')}>
+                    <span className="gv-pa-stat-number">{upcomingCount}</span>
+                    <span className="gv-pa-stat-label">Upcoming appointments</span>
+                  </button>
+                  <button type="button" className="gv-pa-stat-card" onClick={() => setScreen('billing')}>
+                    <span className="gv-pa-stat-number">{activePlanCount}</span>
+                    <span className="gv-pa-stat-label">Active plans</span>
+                  </button>
+                </div>
+              </>
             )}
-            <p className="gv-hint">
-              This reflects checkout attempts made through this site, not a verified payment ledger -- for billing
-              questions, contact support.
-            </p>
-          </section>
-        </>
+
+            {screen === 'pets' && (
+              <>
+                <h1 className="gv-title">My pets</h1>
+                <p className="gv-subtitle">Manage your pets, their photos and appointments.</p>
+                {pets.length === 0 ? (
+                  <p className="gv-subtitle">We couldn't find any pets on your account.</p>
+                ) : null}
+                <div className="gv-pa-pet-list">
+                  {pets.map((pet) => {
+                    const booked = isBooked(pet);
+                    const subscription = formatPetSubscription(pet);
+                    return (
+                      <div key={pet.id} className="gv-pa-pet-card">
+                        <PetImageUpload pet={pet} booked={booked} onUpdated={handlePetImageUpdated} />
+                        <div className="gv-pa-pet-info">
+                          <p className="gv-pa-pet-name">{pet.name}</p>
+                          <p className="gv-pa-pet-meta">
+                            {pet.type === 'dog' ? 'Dog' : pet.type === 'cat' ? 'Cat' : pet.type}
+                          </p>
+                          <p className="gv-pa-pet-meta">
+                            {pet.token_amount > 0
+                              ? `${pet.token_amount} call${pet.token_amount === 1 ? '' : 's'} available`
+                              : 'No calls available'}
+                          </p>
+                          {subscription && <p className="gv-pa-pet-meta">{subscription}</p>}
+                          {booked && (
+                            <p className="gv-pa-pet-meta">
+                              Appointment: {formatAppointmentDate(pet.appointment_date)}
+                              {pet.appointment_time_start ? `, ${pet.appointment_time_start}` : ''}
+                              {pet.appointment_time_end ? `–${pet.appointment_time_end}` : ''}
+                            </p>
+                          )}
+                        </div>
+                        {booked ? (
+                          <button className="gv-btn gv-btn-primary gv-pa-pet-book" type="button" disabled>
+                            Book
+                          </button>
+                        ) : (
+                          <a className="gv-btn gv-btn-primary gv-pa-pet-book" href={bookUrl(pet.id)}>
+                            Book
+                          </a>
+                        )}
+                      </div>
+                    );
+                  })}
+                  <a className="gv-pa-add-pet" href={addPetUrl()}>
+                    <span className="gv-pa-add-pet-icon" aria-hidden="true">+</span>
+                    <span>Book another pet</span>
+                  </a>
+                </div>
+              </>
+            )}
+
+            {screen === 'billing' && (
+              <>
+                <h1 className="gv-title">Subscriptions &amp; payments</h1>
+                <p className="gv-subtitle">Manage the card on file and review past checkout attempts.</p>
+                <div className="gv-pa-card-update">
+                  <CardUpdateBanner cardUpdate={cardUpdate} />
+                  {cardUpdate?.kind !== 'checking' && (
+                    <button
+                      type="button"
+                      className="gv-btn gv-btn-secondary gv-pa-change-card"
+                      onClick={handleChangeCard}
+                      disabled={cardBusy}
+                    >
+                      {cardBusy ? 'Redirecting…' : 'Change card'}
+                    </button>
+                  )}
+                </div>
+                {payments.length === 0 ? (
+                  <p className="gv-subtitle">No payment history on this account yet.</p>
+                ) : (
+                  <div className="gv-pa-table-wrap">
+                    <table className="gv-pa-table">
+                      <thead>
+                        <tr>
+                          <th>Date</th>
+                          <th>Pet</th>
+                          <th>Plan</th>
+                          <th>Amount</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {payments.map((row, i) => (
+                          <tr key={i}>
+                            <td>{formatDate(row.created_at)}</td>
+                            <td>{row.pet_name || '—'}</td>
+                            <td>{PLAN_NAMES[row.plan_key] || row.plan_key}</td>
+                            <td>{formatPrice(row.price_cents)}</td>
+                            <td>
+                              <span className={`gv-pa-status gv-pa-status-${row.status}`}>
+                                {STATUS_LABELS[row.status] || row.status}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                <p className="gv-hint">
+                  This reflects checkout attempts made through this site, not a verified payment ledger -- for
+                  billing questions, contact support.
+                </p>
+              </>
+            )}
+
+            {screen === 'account' && (
+              <>
+                <h1 className="gv-title">Account</h1>
+                <p className="gv-subtitle">Your personal details on file.</p>
+                <dl className="gv-pa-account-grid">
+                  <dt>Name</dt>
+                  <dd>
+                    {customer?.first_name} {customer?.last_name}
+                  </dd>
+                  {customer?.phone ? (
+                    <>
+                      <dt>Phone</dt>
+                      <PhoneEditor phone={customer.phone} phoneRequest={phoneRequest} onSubmitted={setPhoneRequest} />
+                    </>
+                  ) : null}
+                </dl>
+              </>
+            )}
+          </div>
+        </div>
       )}
     </Shell>
   );
