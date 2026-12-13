@@ -119,7 +119,27 @@ function go_vetty_purged_assets() {
                 );
             }
         }
-    } 
+
+        // Prices template variants are matched to page template file, not slug,
+        // so they still load correctly whatever slug the page is given.
+        $template_styles = array(
+            'template-prices-v1.php' => 'prices-v1.css',
+            'template-prices-v2.php' => 'prices-v2.css',
+            'template-prices-v3.php' => 'prices-v3.css',
+        );
+
+        foreach ( $template_styles as $template => $file ) {
+            if ( is_page_template( $template ) ) {
+                $path = $theme_dir . '/' . $file;
+                wp_enqueue_style(
+                    'govetty-page-' . basename( $file, '.css' ),
+                    $theme_uri . '/' . $file,
+                    [ 'govetty-header', 'govetty-footer' ],
+                    go_vetty_asset_version( $path )
+                );
+            }
+        }
+    }
 
     // Remove Gutenberg global inline styles
     wp_dequeue_style( 'global-styles' );  
@@ -392,3 +412,124 @@ function go_vetty_footer_legal_fallback() {
 add_filter( 'marpet_booking_page_path', function () {
     return '/talk-to-a-vet/'; // whatever slug you actually used
 } );
+
+/**
+ * Pricing data for the prices-v1/v2/v3 templates
+ * ---------------------------------------------------------------------
+ * Prices are sourced from the booking plugin's /billing/getPlans — the same
+ * endpoint Govetty_Rest_Routes::billing_get_plans() and the React
+ * PlanSelection screen read from — so these marketing pages never drift
+ * from what checkout actually charges. A plan_key the API doesn't return
+ * yet (there's no yearly plan in mock-mode test data at the time of
+ * writing) falls back to the given placeholder price instead of breaking
+ * the page.
+ */
+
+/**
+ * Look up one plan's price from the booking plugin, in cents. Falls back to
+ * $fallback_cents if the plugin isn't active, the API call fails, or that
+ * plan_key isn't in the response. Cached for 15 minutes so a public page
+ * never waits on a live HTTP round trip per page view.
+ *
+ * @param string $plan_key       e.g. 'single_call', 'single_pet_monthly', 'single_pet_yearly'.
+ * @param int    $fallback_cents Price to use if the API doesn't have this plan.
+ * @return int Price in cents.
+ */
+function go_vetty_plan_price_cents( $plan_key, $fallback_cents ) {
+    if ( ! class_exists( 'Govetty_Settings' ) ) {
+        return $fallback_cents;
+    }
+
+    $plans = get_transient( 'go_vetty_billing_plans' );
+
+    if ( false === $plans ) {
+        $mock_mode = Govetty_Settings::is_mock_mode();
+        $result    = array( 'code' => 0 );
+
+        if ( $mock_mode && class_exists( 'Govetty_Mock_Api' ) ) {
+            $result = Govetty_Mock_Api::request( 'GET', '/billing/getPlans', array() );
+        } elseif ( ! $mock_mode && class_exists( 'Govetty_Api_Client' ) ) {
+            $result = Govetty_Api_Client::request( 'GET', '/billing/getPlans', array() );
+        }
+
+        $plans = ( 200 === (int) ( $result['code'] ?? 0 ) ) ? (array) ( $result['body']['plans'] ?? array() ) : array();
+        set_transient( 'go_vetty_billing_plans', $plans, 15 * MINUTE_IN_SECONDS );
+    }
+
+    foreach ( $plans as $plan ) {
+        if ( ( $plan['plan_key'] ?? '' ) === $plan_key && isset( $plan['price'] ) ) {
+            return (int) $plan['price'];
+        }
+    }
+
+    return $fallback_cents;
+}
+
+/**
+ * Format plan cents the same way the booking app's formatMoney() does:
+ * dollars, with no trailing ".00" on whole-dollar prices.
+ */
+function go_vetty_format_plan_price( $cents ) {
+    $amount = number_format( $cents / 100, 2 );
+    return '$' . preg_replace( '/\.00$/', '', $amount );
+}
+
+/**
+ * The three plans shown on the prices-v1/v2/v3 templates, with live pricing
+ * mixed in. Edit copy and placeholder prices here once, instead of per template.
+ */
+function go_vetty_pricing_plans() {
+    return array(
+        array(
+            'plan_key' => 'single_call',
+            'name'     => 'Single Appointment',
+            'tagline'  => 'One-time appointment',
+            'price'    => go_vetty_format_plan_price( go_vetty_plan_price_cents( 'single_call', 6500 ) ),
+            'period'   => '',
+            'cta'      => 'Book a Single Appointment',
+            'featured' => false,
+            'badge'    => '',
+        ),
+        array(
+            'plan_key' => 'single_pet_monthly',
+            'name'     => 'Monthly Plan',
+            'tagline'  => '4 veterinary appointments per month',
+            'price'    => go_vetty_format_plan_price( go_vetty_plan_price_cents( 'single_pet_monthly', 2500 ) ),
+            'period'   => '/month',
+            'cta'      => 'Start Monthly Plan',
+            'featured' => false,
+            'badge'    => '',
+        ),
+        array(
+            'plan_key' => 'single_pet_yearly',
+            'name'     => 'Annual Plan',
+            'tagline'  => '4 veterinary appointments per month',
+            'price'    => go_vetty_format_plan_price( go_vetty_plan_price_cents( 'single_pet_yearly', 25000 ) ),
+            'period'   => '/year',
+            'cta'      => 'Start Annual Plan',
+            'featured' => true,
+            'badge'    => 'Best Value',
+        ),
+    );
+}
+
+/**
+ * The feature list every plan on the prices-v1/v2/v3 templates shares.
+ */
+function go_vetty_pricing_features() {
+    return array(
+        'Video call with a vet',
+        'Prescription routing',
+        'Care summary',
+        'Available 24/7',
+    );
+}
+
+/**
+ * Inline check-circle icon shared by all three pricing card designs — the
+ * same markup the landing pages use, so `currentColor` picks up each
+ * card's own accent colour instead of a baked-in one.
+ */
+function go_vetty_pricing_check_icon() {
+    return '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}

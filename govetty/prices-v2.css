@@ -1,0 +1,179 @@
+/* =========================================================
+   Vetty — Prices (v2) — template-prices-v2.php
+   Visual language matched to landing-page-v2: pill buttons,
+   decorative maroon circles, dark pricing panel with an
+   overlapping card. Scoped to .pv2-main.
+   ========================================================= */
+
+.pv2-main {
+  --pv2-maroon:       var(--maroon-800);
+  --pv2-maroon-dark:  var(--maroon-950);
+  --pv2-maroon-mid:   #520612;
+  --pv2-red:          var(--maroon-600);
+  --pv2-rose:         var(--rose-300);
+  --pv2-rose-light:   var(--rose-100);
+  --pv2-cream:        var(--cream-50);
+  --pv2-ink:          var(--ink-900);
+  --pv2-line:         var(--ink-200);
+  --pv2-radius:       16px;
+
+  font-family: var(--font-sans);
+  color: var(--pv2-ink);
+  background: var(--pv2-cream);
+  overflow-x: clip;
+}
+
+.pv2-main * { box-sizing: border-box; }
+.pv2-main img { display: block; max-width: 100%; }
+.pv2-main ul { list-style: none; margin: 0; padding: 0; }
+.pv2-main h1, .pv2-main h2, .pv2-main h3, .pv2-main p { margin: 0; }
+.pv2-main a { color: inherit; text-decoration: none; }
+
+.pv2-container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+/* ---------- Buttons (pill) ---------- */
+.pv2-btn {
+  display: inline-block;
+  padding: 12px 40px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  border: 2px solid transparent;
+  transition: background .2s, color .2s, transform .2s;
+}
+.pv2-btn:hover { transform: translateY(-1px); }
+.pv2-btn--light { background: var(--pv2-rose-light); color: var(--pv2-maroon); }
+.pv2-btn--light:hover { background: #fff; }
+.pv2-btn--solid { background: var(--pv2-maroon); color: #fff; }
+.pv2-btn--solid:hover { background: var(--pv2-red); }
+
+/* ---------- Hero ---------- */
+.pv2-hero {
+  margin-top: var(--header-offset);
+  position: relative; overflow: hidden;
+  background: var(--pv2-maroon-dark); color: var(--pv2-cream);
+  padding: 100px 0 80px;
+}
+.pv2-hero__circle {
+  position: absolute; width: 820px; height: 820px; border-radius: 50%;
+  background: var(--pv2-maroon-mid); right: -220px; top: -360px;
+}
+.pv2-hero__inner { position: relative; max-width: 640px; }
+.pv2-hero h1 { font-size: 50px; font-weight: 800; letter-spacing: -.02em; line-height: 1.12; margin-bottom: 24px; color: var(--pv2-cream); }
+.pv2-hero h1 span { display: block; color: var(--pv2-rose); }
+.pv2-hero p { font-size: 20px; max-width: 480px; margin-bottom: 30px; }
+
+.pv2-offer {
+  display: flex; align-items: center; max-width: 480px;
+  border-top: 1px solid var(--pv2-line); border-bottom: 1px solid var(--pv2-line);
+  padding: 12px 0; margin-bottom: 32px;
+}
+.pv2-offer__price {
+  display: flex; align-items: flex-end; padding-right: 26px;
+  border-right: 1px solid var(--pv2-line);
+  font-size: 50px; font-weight: 800; color: var(--pv2-rose); letter-spacing: -.03em; line-height: 1;
+}
+.pv2-offer__price small { font-size: 20px; font-weight: 400; color: var(--pv2-cream); margin: 0 0 5px 6px; white-space: nowrap; }
+.pv2-offer__appts { padding-left: 18px; font-weight: 700; font-size: 18px; line-height: 1.2; }
+
+/* ---------- Sections ---------- */
+.pv2-section { padding: 100px 0; }
+.pv2-heading { font-size: 42px; font-weight: 800; color: var(--pv2-maroon); text-align: center; letter-spacing: -.01em; }
+.pv2-subheading { text-align: center; font-size: 19px; margin-top: 18px; }
+
+/* ---------- Pricing ---------- */
+.pv2-pricing-panel {
+  background: var(--pv2-maroon-dark); color: var(--pv2-cream);
+  border-radius: 12px; padding: 72px 48px; margin-top: 56px;
+}
+.pv2-plans { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px; }
+.pv2-plan {
+  position: relative; flex: 1 1 300px; max-width: 360px;
+  background: var(--pv2-rose-light); color: var(--pv2-ink);
+  border-radius: var(--pv2-radius); padding: 40px 32px 32px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+}
+.pv2-plan--featured { transform: translateY(-16px); box-shadow: 0 30px 50px rgba(0,0,0,.35); }
+.pv2-plan__badge {
+  position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
+  background: var(--pv2-maroon); color: #fff; font-size: 12px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; padding: 7px 18px; border-radius: 999px; white-space: nowrap;
+}
+.pv2-plan__name { font-size: 25px; font-weight: 800; margin-top: 6px; }
+.pv2-plan__tagline { font-size: 15px; color: var(--pv2-maroon); }
+.pv2-plan__price { display: flex; align-items: flex-end; justify-content: center; gap: 2px; margin-top: 6px; }
+.pv2-plan__amount { font-size: 54px; font-weight: 800; color: var(--pv2-maroon); letter-spacing: -.02em; line-height: 1; }
+.pv2-plan__period { font-size: 16px; align-self: flex-end; transform: translateY(-.15em); }
+.pv2-plan__features { width: 100%; margin-top: 12px; }
+.pv2-plan__features li { display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15.5px; padding: 11px 0; }
+.pv2-plan__features li + li { border-top: 1.5px solid var(--pv2-line); }
+.pv2-plan__features li svg { color: var(--pv2-red); flex-shrink: 0; }
+.pv2-plan .pv2-btn { width: 100%; margin-top: 20px; }
+
+/* ---------- Included ---------- */
+.pv2-included-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 48px; }
+.pv2-included-item { background: var(--pv2-rose-light); border-radius: var(--pv2-radius); padding: 28px 24px 32px; text-align: center; }
+.pv2-included-item__icon { height: 72px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 20px; }
+.pv2-included-item__icon img { max-height: 100%; width: auto; }
+.pv2-included-item__title { font-size: 18px; font-weight: 700; color: var(--pv2-maroon); margin-bottom: 10px; }
+.pv2-included-item__desc { font-size: 14.5px; }
+
+/* ---------- FAQ ---------- */
+.pv2-faq-list { max-width: 880px; margin: 48px auto 0; }
+.pv2-faq-item { border-bottom: 1.5px solid var(--pv2-line); }
+.pv2-faq-item summary {
+  list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  padding: 22px 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em;
+}
+.pv2-faq-item summary::-webkit-details-marker { display: none; }
+.pv2-faq-item summary::marker { content: ''; }
+.pv2-faq-icon { position: relative; width: 22px; height: 22px; flex-shrink: 0; margin-left: 20px; }
+.pv2-faq-icon::before, .pv2-faq-icon::after {
+  content: ''; position: absolute; background: var(--pv2-ink);
+  left: 50%; top: 50%; transform: translate(-50%, -50%); transition: transform .25s;
+}
+.pv2-faq-icon::before { width: 22px; height: 2px; }
+.pv2-faq-icon::after { width: 2px; height: 22px; }
+.pv2-faq-item[open] .pv2-faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.pv2-faq-answer { padding: 0 40px 24px 0; font-size: 17px; }
+
+/* ---------- Closing CTA ---------- */
+.pv2-cta {
+  position: relative; overflow: hidden; text-align: center;
+  background: var(--pv2-maroon-dark); color: var(--pv2-cream);
+  padding: 100px 0 80px;
+}
+.pv2-cta__shape { position: absolute; width: 900px; height: 900px; border-radius: 50%; background: var(--pv2-maroon-mid); opacity: .6; left: -420px; top: -400px; }
+.pv2-cta__inner { position: relative; }
+.pv2-cta h2 { font-size: 44px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 20px; color: var(--pv2-cream); }
+.pv2-cta h2 span { color: var(--pv2-rose); }
+.pv2-cta p { font-size: 19px; margin-bottom: 30px; }
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+@media (max-width: 1100px) {
+  .pv2-hero h1 { font-size: 40px; }
+  .pv2-heading { font-size: 34px; }
+  .pv2-pricing-panel { padding: 56px 28px; }
+  .pv2-included-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 860px) {
+  .pv2-section { padding: 64px 0; }
+  .pv2-hero { padding: 64px 0 56px; }
+  .pv2-hero h1 { font-size: 34px; }
+  .pv2-offer { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .pv2-offer__price { border-right: 0; padding-right: 0; }
+  .pv2-offer__appts { padding-left: 0; }
+  .pv2-pricing-panel { padding: 40px 20px; border-radius: 20px; }
+}
+
+@media (max-width: 560px) {
+  .pv2-plans { flex-direction: column; align-items: stretch; }
+  .pv2-plan { max-width: none; transform: none; }
+  .pv2-included-grid { grid-template-columns: 1fr; }
+  .pv2-cta h2 { font-size: 32px; }
+}
