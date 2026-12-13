@@ -25,18 +25,22 @@
 }
 
 .gv-root {
-  /* Brand palette */
-  --gv-maroon-950: #2b0709;
-  --gv-maroon-800: #5e0710;
+  /* Brand palette -- matched to the client's dashboard mockup (single
+     maroon #68091b reused throughout, warm cream/tan neutrals, no
+     shadows, Georgia headings). --gv-maroon-600/400 are kept as distinct
+     shades for a couple of pre-existing accents (eyebrow text, the plan
+     "Popular" pill) that read fine a touch lighter than the primary. */
+  --gv-maroon-950: #68091b;
+  --gv-maroon-800: #68091b;
   --gv-maroon-600: #8b1020;
   --gv-maroon-400: #c04b57;
   --gv-rose-300: #c6878b;
   --gv-rose-100: #f7e4e1;
-  --gv-cream-50: #fff8f0;
+  --gv-cream-50: #fcf6ed;
   --gv-sand-100: #f2e7dc;
-  --gv-ink-900: #1a1614;
-  --gv-ink-500: #525353;
-  --gv-ink-200: #dcd8d6;
+  --gv-ink-900: #222222;
+  --gv-ink-500: #595959;
+  --gv-ink-200: #ded2c9;
 
   /* Roles */
   --gv-bg: var(--gv-cream-50);
@@ -46,31 +50,43 @@
   --gv-text-muted: var(--gv-ink-500);
   --gv-border: var(--gv-ink-200);
   --gv-primary: var(--gv-maroon-800);
-  --gv-primary-hover: var(--gv-maroon-950);
+  --gv-primary-hover: #4c0713;
   --gv-primary-tint: var(--gv-rose-100);
   --gv-accent: var(--gv-maroon-600);
   --gv-accent-tint: var(--gv-rose-100);
+  --gv-success: #28532b;
+  --gv-success-bg: #e1efdc;
+  --gv-warn: #70400e;
+  --gv-warn-bg: #ffecd1;
   --gv-error: #b3261e;
   --gv-error-bg: #fbeaea;
-  --gv-radius-lg: 16px;
-  --gv-radius: 10px;
+  --gv-radius-lg: 11px;
+  --gv-radius: 9px;
   --gv-radius-sm: 6px;
-  --gv-shadow: 0 1px 2px rgba(43, 7, 9, 0.05), 0 10px 30px rgba(43, 7, 9, 0.08);
-  --gv-font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --gv-radius-btn: 7px;
+  --gv-shadow: none;
+  --gv-font-display: Georgia, 'Times New Roman', serif;
   --gv-font-body: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
 
   font-family: var(--gv-font-body);
   font-weight: 300;
   color: var(--gv-text);
   background: var(--gv-bg);
-  padding: 32px 16px;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  min-height: 100%;
   box-sizing: border-box;
 }
 
 .gv-root * {
   box-sizing: border-box;
+}
+
+.gv-content-wrap {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 32px 16px;
 }
 
 .gv-shell {
@@ -106,12 +122,104 @@
 }
 
 @media (max-width: 480px) {
-  .gv-root {
+  .gv-content-wrap {
     padding: 16px 10px;
   }
   .gv-card {
     padding: 22px 18px 26px;
     border-radius: var(--gv-radius);
+  }
+}
+
+/* Top bar -- the Vetty-branded header from the dashboard mockup, shown
+   above every screen (booking wizard and Personal Area alike). Full-bleed
+   above the centered/padded content area set up above. */
+.gv-topbar {
+  width: 100%;
+  background: var(--gv-surface);
+  border-bottom: 1px solid var(--gv-border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gv-topbar-logo {
+  font-family: var(--gv-font-display);
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--gv-heading);
+  line-height: 1;
+}
+
+.gv-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gv-topbar-btn {
+  appearance: none;
+  border: 1px solid var(--gv-primary);
+  border-radius: var(--gv-radius-btn);
+  background: var(--gv-primary);
+  color: #fff;
+  font-family: var(--gv-font-body);
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 9px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.gv-topbar-btn:hover {
+  background: var(--gv-primary-hover);
+}
+
+.gv-topbar-btn-secondary {
+  background: #fff;
+  color: var(--gv-primary);
+}
+
+.gv-topbar-btn-secondary:hover {
+  background: var(--gv-primary-tint);
+}
+
+.gv-topbar-notif {
+  position: relative;
+}
+
+.gv-topbar-notif-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+}
+
+.gv-topbar-notif-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 260px;
+  background: var(--gv-surface);
+  border: 1px solid var(--gv-border);
+  border-radius: var(--gv-radius);
+  padding: 14px;
+  box-shadow: 0 10px 30px rgba(43, 7, 9, 0.12);
+}
+
+.gv-topbar-notif-panel .gv-hint {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .gv-topbar {
+    padding: 10px 14px;
+  }
+  .gv-topbar-logo {
+    font-size: 22px;
   }
 }
 
@@ -212,7 +320,7 @@
 .gv-btn {
   appearance: none;
   border: none;
-  border-radius: var(--gv-radius);
+  border-radius: var(--gv-radius-btn);
   font-family: var(--gv-font-body);
   font-weight: 600;
   font-size: 15px;
@@ -984,4 +1092,264 @@
 .gv-ac-item--active {
   background: var(--gv-rose-100, #f7e4e1);
   color: var(--gv-maroon-600, #8b1020);
+}
+
+/* Modal / toast -- used by Personal Area's placeholder actions. ------- */
+
+.gv-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(43, 7, 9, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.gv-modal {
+  background: var(--gv-surface);
+  border-radius: 13px;
+  padding: 24px;
+  width: min(480px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.gv-modal-title {
+  font-family: var(--gv-font-display);
+  color: var(--gv-heading);
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.gv-modal-body p {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.gv-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.gv-modal-actions .gv-btn {
+  width: auto;
+}
+
+.gv-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--gv-success-bg);
+  color: var(--gv-success);
+  padding: 13px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.gv-toast-close {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Personal Area -- shared section primitives, matched to the dashboard
+   mockup (plain bordered cards, pill tags, left-border notices). ------- */
+
+.gv-pa-card {
+  background: var(--gv-surface);
+  border: 1px solid var(--gv-border);
+  border-radius: var(--gv-radius-lg);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.gv-pa-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gv-pa-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.gv-pa-section-head .gv-title {
+  margin: 0;
+}
+
+.gv-pa-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.gv-pa-line {
+  border-top: 1px solid var(--gv-border);
+  padding: 13px 0;
+}
+
+.gv-pa-line:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.gv-pa-empty {
+  color: var(--gv-text-muted);
+  font-size: 14.5px;
+}
+
+.gv-pa-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--gv-success-bg);
+  color: var(--gv-success);
+  white-space: nowrap;
+}
+
+.gv-pa-tag-warn {
+  background: var(--gv-warn-bg);
+  color: var(--gv-warn);
+}
+
+.gv-pa-tag-muted {
+  background: var(--gv-sand-100);
+  color: var(--gv-text-muted);
+}
+
+.gv-pa-alert {
+  background: var(--gv-error-bg);
+  border: 1px solid var(--gv-rose-300);
+  border-radius: 9px;
+  padding: 15px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gv-pa-alert strong {
+  display: block;
+  color: var(--gv-heading);
+  margin-bottom: 2px;
+}
+
+.gv-pa-alert p {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.gv-pa-alert .gv-btn {
+  width: auto;
+}
+
+.gv-pa-notice {
+  border-left: 3px solid var(--gv-primary);
+  background: var(--gv-surface);
+  border-radius: 0 var(--gv-radius) var(--gv-radius) 0;
+  padding: 14px 16px;
+  margin: 0 0 10px;
+}
+
+.gv-pa-notice strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 14.5px;
+}
+
+.gv-pa-notice p {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  color: var(--gv-text-muted);
+}
+
+.gv-pa-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.gv-pa-tabs .gv-btn {
+  width: auto;
+}
+
+.gv-pa-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.gv-pa-actions .gv-btn,
+.gv-pa-actions .gv-btn-link {
+  width: auto;
+}
+
+details.gv-pa-faq {
+  padding: 15px 0;
+  border-top: 1px solid var(--gv-border);
+}
+
+details.gv-pa-faq:first-of-type {
+  border-top: none;
+}
+
+details.gv-pa-faq summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--gv-text);
+}
+
+details.gv-pa-faq summary::marker {
+  color: var(--gv-primary);
+}
+
+details.gv-pa-faq p {
+  margin-top: 10px;
+  color: var(--gv-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.gv-pa-pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--gv-border);
+  font-size: 14.5px;
+}
+
+.gv-pa-pref-row:first-of-type {
+  border-top: none;
+}
+
+@media (max-width: 480px) {
+  .gv-pa-alert,
+  .gv-pa-row {
+    align-items: flex-start;
+  }
 }

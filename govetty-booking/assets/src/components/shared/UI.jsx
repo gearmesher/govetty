@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 // Rough progress through whichever branch is currently active. Approximate
 // on purpose -- the flow forks, so this is a sense of "getting there"
@@ -23,37 +23,132 @@ export const PROGRESS_BY_STATE = {
   bookingCompleteNoCall: 1,
 };
 
-export function Shell({ progress, eyebrow, title, subtitle, children, onBack, wide }) {
+// Header shown above every screen in the app -- the Vetty-branded top bar
+// from the client's dashboard mockup (logo, Notifications, "Talk to a Vet
+// Now"). Notifications here is a tiny self-contained popover (this header
+// is reused by every booking-wizard step, not just Personal Area, so it
+// can't reach into any one screen's own state); the fuller Notifications
+// section with real account-derived items lives on the Personal Area page
+// itself. "Talk to a Vet Now" only makes sense as a jumping-off point, not
+// mid-flow, so screens opt into it explicitly via showTalkToVet.
+export function VettyHeader({ showTalkToVet, onTalkToVet }) {
+  const [notifOpen, setNotifOpen] = useState(false);
+
+  const handleTalkToVet = () => {
+    if (onTalkToVet) {
+      onTalkToVet();
+      return;
+    }
+    const url = (typeof window !== 'undefined' && window.GovettyBooking && window.GovettyBooking.bookingUrl) || '/';
+    window.location.assign(url);
+  };
+
+  return (
+    <header className="gv-topbar">
+      <div className="gv-topbar-logo">Vetty</div>
+      <div className="gv-topbar-actions">
+        <div className="gv-topbar-notif">
+          <button
+            type="button"
+            className="gv-topbar-btn gv-topbar-btn-secondary"
+            onClick={() => setNotifOpen((v) => !v)}
+            aria-expanded={notifOpen}
+          >
+            Notifications
+          </button>
+          {notifOpen && (
+            <>
+              <div className="gv-topbar-notif-overlay" onClick={() => setNotifOpen(false)} />
+              <div className="gv-topbar-notif-panel" role="dialog" aria-label="Notifications">
+                <p className="gv-hint">
+                  You&rsquo;re all caught up. Updates about appointments and your account will show up here.
+                </p>
+              </div>
+            </>
+          )}
+        </div>
+        {showTalkToVet && (
+          <button type="button" className="gv-topbar-btn" onClick={handleTalkToVet}>
+            Talk to a Vet Now
+          </button>
+        )}
+      </div>
+    </header>
+  );
+}
+
+export function Shell({ progress, eyebrow, title, subtitle, children, onBack, wide, showTalkToVet, onTalkToVet }) {
   const mockMode = typeof window !== 'undefined' && window.GovettyBooking && window.GovettyBooking.mockMode;
   return (
     <div className="gv-root">
-      <div className={wide ? 'gv-shell gv-shell-wide' : 'gv-shell'}>
-        {mockMode && (
-          <div className="gv-mock-banner">
-            Mock mode &mdash; no real API, SMS, or Stripe calls. Any 6-digit code works.
-            <span className="gv-mock-banner-hint">
-              Phone ends in 1: existing, one pet with calls &amp; one without &middot; 2: existing, no calls &middot;
-              3: existing, has calls &middot; 4: two pets, no calls &middot; anything else: new customer
-            </span>
-          </div>
-        )}
-        <div className="gv-card">
-          {progress !== undefined && (
-            <div className="gv-progress-track" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-              <div className="gv-progress-fill" style={{ width: `${Math.round(progress * 100)}%` }} />
+      <VettyHeader showTalkToVet={showTalkToVet} onTalkToVet={onTalkToVet} />
+      <div className="gv-content-wrap">
+        <div className={wide ? 'gv-shell gv-shell-wide' : 'gv-shell'}>
+          {mockMode && (
+            <div className="gv-mock-banner">
+              Mock mode &mdash; no real API, SMS, or Stripe calls. Any 6-digit code works.
+              <span className="gv-mock-banner-hint">
+                Phone ends in 1: existing, one pet with calls &amp; one without &middot; 2: existing, no calls &middot;
+                3: existing, has calls &middot; 4: two pets, no calls &middot; anything else: new customer
+              </span>
             </div>
           )}
-          {onBack && (
-            <button type="button" className="gv-back-link" onClick={onBack}>
-              &larr; Back
-            </button>
-          )}
-          {eyebrow && <p className="gv-eyebrow">{eyebrow}</p>}
-          {title && <h1 className="gv-title">{title}</h1>}
-          {subtitle && <p className="gv-subtitle">{subtitle}</p>}
-          {children}
+          <div className="gv-card">
+            {progress !== undefined && (
+              <div className="gv-progress-track" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
+                <div className="gv-progress-fill" style={{ width: `${Math.round(progress * 100)}%` }} />
+              </div>
+            )}
+            {onBack && (
+              <button type="button" className="gv-back-link" onClick={onBack}>
+                &larr; Back
+              </button>
+            )}
+            {eyebrow && <p className="gv-eyebrow">{eyebrow}</p>}
+            {title && <h1 className="gv-title">{title}</h1>}
+            {subtitle && <p className="gv-subtitle">{subtitle}</p>}
+            {children}
+          </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+// Small modal used by Personal Area's placeholder actions (features the
+// mockup shows interaction for but that have no backend yet) -- same shape
+// as the mockup's own <dialog>-based modal() helper, as a React component.
+export function Modal({ title, children, onClose, confirmLabel, onConfirm, confirmDisabled }) {
+  return (
+    <div className="gv-modal-overlay" onMouseDown={onClose}>
+      <div className="gv-modal" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()}>
+        {title && <h2 className="gv-modal-title">{title}</h2>}
+        <div className="gv-modal-body">{children}</div>
+        <div className="gv-modal-actions">
+          {onConfirm && (
+            <Button onClick={onConfirm} disabled={confirmDisabled}>
+              {confirmLabel || 'OK'}
+            </Button>
+          )}
+          <Button variant="secondary" onClick={onClose}>
+            Close
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// A short-lived toast, used by placeholder actions to confirm "this was
+// noted" without implying anything was actually saved server-side.
+export function Toast({ message, onClose }) {
+  if (!message) return null;
+  return (
+    <div className="gv-toast">
+      <span>{message}</span>
+      <button type="button" className="gv-toast-close" onClick={onClose} aria-label="Dismiss">
+        &times;
+      </button>
     </div>
   );
 }
