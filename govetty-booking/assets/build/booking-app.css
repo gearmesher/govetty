@@ -1474,3 +1474,24 @@ body.govetty-app-page footer.site-footer,
 body.govetty-app-page .elementor-location-footer {
   display: none !important;
 }
+
+/* Hiding the header/footer elements above doesn't reclaim space a theme
+   reserves *around* them -- e.g. a sticky/fixed header is commonly offset
+   by a matching padding-top on <body> or a wrapper div, which stays put
+   once the header itself is display:none. Best-effort reset of the usual
+   suspects (the two WordPress-generic wrapper ids/classes, plus <body>
+   and <html> themselves) so nothing's left holding that space open. If a
+   gap still shows after this, it's in a wrapper this list doesn't name --
+   inspect the empty area in the browser, note its actual class or id,
+   and add it here. */
+body.govetty-app-page,
+html:has(body.govetty-app-page),
+body.govetty-app-page #page,
+body.govetty-app-page .site,
+body.govetty-app-page #content,
+body.govetty-app-page .site-content {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
