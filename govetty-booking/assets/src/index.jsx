@@ -7,9 +7,20 @@ import ResumePlanSelection from './ResumePlanSelection';
 import PersonalArea from './PersonalArea';
 import { readContinuation, clearContinuation } from './api';
 
+// Marks the page as one of this plugin's own screens so booking-app.css
+// can hide the surrounding theme's site footer only here (see the
+// "Theme footer" rules in booking-app.css) -- the rest of the site is
+// untouched, since this class is never added anywhere else.
+function markAppPage() {
+  if (typeof document !== 'undefined' && document.body) {
+    document.body.classList.add('govetty-app-page');
+  }
+}
+
 function mountBookingRoot() {
   const el = document.getElementById('govetty-booking-root');
   if (!el) return;
+  markAppPage();
 
   const params = new URLSearchParams(window.location.search);
   const step = params.get('govetty_step');
@@ -38,6 +49,7 @@ function mountBookingRoot() {
 function mountPersonalArea() {
   const el = document.getElementById('govetty-personal-area-root');
   if (!el) return;
+  markAppPage();
   createRoot(el).render(<PersonalArea />);
 }
 

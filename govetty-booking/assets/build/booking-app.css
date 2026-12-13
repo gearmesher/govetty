@@ -138,26 +138,30 @@
   width: 100%;
   background: var(--gv-surface);
   border-bottom: 1px solid var(--gv-border);
-  padding: 14px 24px;
+  padding: 15px 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 10px;
+  flex-shrink: 0;
 }
 
 .gv-topbar-logo {
   font-family: var(--gv-font-display);
   font-weight: 700;
-  font-size: 28px;
+  font-size: 48px;
   color: var(--gv-heading);
   line-height: 1;
+  flex-shrink: 0;
 }
 
 .gv-topbar-actions {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-left: auto;
+  flex-shrink: 0;
+  overflow-x: auto;
 }
 
 .gv-topbar-btn {
@@ -214,12 +218,22 @@
   margin: 0;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 700px) {
   .gv-topbar {
     padding: 10px 14px;
   }
   .gv-topbar-logo {
-    font-size: 22px;
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 420px) {
+  .gv-topbar-logo {
+    font-size: 28px;
+  }
+  .gv-topbar-btn {
+    padding: 8px 10px;
+    font-size: 12.5px;
   }
 }
 
@@ -668,24 +682,47 @@
   margin: 0 auto 14px;
 }
 
-/* Personal Area dashboard --------------------------------------------------- */
+/* Personal Area dashboard -- a full-bleed app shell (sidebar + content
+   filling the viewport edge to edge below the top bar), matching the
+   client's dashboard mockup, rather than the centered bordered card the
+   booking wizard uses. ------------------------------------------------- */
 
-.gv-shell-wide {
-  max-width: 960px;
+.gv-app {
+  min-height: 100vh;
+}
+
+.gv-app-body {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
 }
 
 .gv-pa-layout {
   display: flex;
-  align-items: flex-start;
-  gap: 28px;
+  align-items: stretch;
+  width: 100%;
 }
 
 .gv-pa-sidenav {
-  width: 200px;
+  width: 225px;
   flex-shrink: 0;
+  background: var(--gv-surface);
+  border-right: 1px solid var(--gv-border);
+  padding: 20px 12px;
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.gv-pa-sidenav-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gv-primary);
+  padding: 8px;
+  margin-bottom: 2px;
 }
 
 .gv-pa-nav-btn {
@@ -693,7 +730,7 @@
   background: none;
   border: 0;
   border-radius: var(--gv-radius-sm);
-  padding: 10px 14px;
+  padding: 12px 14px;
   font: inherit;
   font-weight: 600;
   color: var(--gv-text);
@@ -709,9 +746,35 @@
   color: var(--gv-primary);
 }
 
+.gv-pa-sidenav-foot {
+  margin-top: auto;
+  padding: 16px 8px 0;
+  border-top: 1px solid var(--gv-border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gv-pa-sidenav-name {
+  font-size: 14.5px;
+  color: var(--gv-text);
+}
+
+.gv-pa-sidenav-role {
+  font-size: 12.5px;
+  color: var(--gv-text-muted);
+  margin-bottom: 4px;
+}
+
+.gv-pa-sidenav-logout {
+  align-self: flex-start;
+}
+
 .gv-pa-content {
   flex: 1;
   min-width: 0;
+  max-width: 1400px;
+  padding: 25px;
 }
 
 .gv-pa-stats {
@@ -759,11 +822,26 @@
     width: 100%;
     flex-direction: row;
     overflow-x: auto;
-    margin-bottom: 18px;
+    border-right: none;
+    border-bottom: 1px solid var(--gv-border);
+    padding: 10px;
   }
 
   .gv-pa-nav-btn {
     white-space: nowrap;
+  }
+
+  /* As in the mockup, the account/logout block and the "Client portal"
+     label don't fit the horizontal mobile nav row -- if the sitewide
+     [govetty_login] widget is also placed in the theme header, logging
+     out stays reachable there even with this hidden. */
+  .gv-pa-sidenav-foot,
+  .gv-pa-sidenav-label {
+    display: none;
+  }
+
+  .gv-pa-content {
+    padding: 14px;
   }
 }
 
@@ -1352,4 +1430,22 @@ details.gv-pa-faq p {
   .gv-pa-row {
     align-items: flex-start;
   }
+}
+
+/* Theme footer -- hidden only on this plugin's own pages (index.jsx adds
+   body.govetty-app-page only when the booking or Personal Area React
+   root is actually on the page), never site-wide. This is a best-effort
+   list of the markup most WordPress themes use for their site footer; if
+   your theme's footer doesn't match one of these selectors, it won't be
+   caught here -- open it in the browser, find the footer's own class or
+   id in the inspector, and add it to this list. This stylesheet itself
+   is also only enqueued on these same pages (see
+   Govetty_Shortcodes::maybe_enqueue_assets()), so none of this reaches
+   any other page even before the body class is considered. */
+body.govetty-app-page footer,
+body.govetty-app-page #colophon,
+body.govetty-app-page .site-footer,
+body.govetty-app-page footer.site-footer,
+body.govetty-app-page .elementor-location-footer {
+  display: none !important;
 }

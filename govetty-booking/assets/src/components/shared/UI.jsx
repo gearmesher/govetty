@@ -43,8 +43,13 @@ export function VettyHeader({ showTalkToVet, onTalkToVet }) {
     window.location.assign(url);
   };
 
+  // A plain <div>, not a <header> -- this sits inside the surrounding
+  // WordPress theme's own page, which almost certainly has its own real
+  // <header> targeted by sitewide theme CSS. Using the semantic tag here
+  // risked inheriting that styling (e.g. a forced layout direction) and
+  // breaking this bar's own flex layout.
   return (
-    <header className="gv-topbar">
+    <div className="gv-topbar">
       <div className="gv-topbar-logo">Vetty</div>
       <div className="gv-topbar-actions">
         <div className="gv-topbar-notif">
@@ -73,17 +78,49 @@ export function VettyHeader({ showTalkToVet, onTalkToVet }) {
           </button>
         )}
       </div>
-    </header>
+    </div>
+  );
+}
+
+// Personal Area (wide) renders as a full-bleed app shell -- header, then
+// an edge-to-edge sidebar + content body -- rather than the centered,
+// bordered card every booking-wizard step uses. PersonalArea supplies its
+// own sidebar/content markup as children; Shell just supplies the frame.
+function WideShell({ children, showTalkToVet, onTalkToVet }) {
+  const mockMode = typeof window !== 'undefined' && window.GovettyBooking && window.GovettyBooking.mockMode;
+  return (
+    <div className="gv-root gv-app">
+      <VettyHeader showTalkToVet={showTalkToVet} onTalkToVet={onTalkToVet} />
+      {mockMode && (
+        <div className="gv-mock-banner">
+          Mock mode &mdash; no real API, SMS, or Stripe calls. Any 6-digit code works.
+          <span className="gv-mock-banner-hint">
+            Phone ends in 1: existing, one pet with calls &amp; one without &middot; 2: existing, no calls &middot;
+            3: existing, has calls &middot; 4: two pets, no calls &middot; anything else: new customer
+          </span>
+        </div>
+      )}
+      <div className="gv-app-body">{children}</div>
+    </div>
   );
 }
 
 export function Shell({ progress, eyebrow, title, subtitle, children, onBack, wide, showTalkToVet, onTalkToVet }) {
   const mockMode = typeof window !== 'undefined' && window.GovettyBooking && window.GovettyBooking.mockMode;
+
+  if (wide) {
+    return (
+      <WideShell showTalkToVet={showTalkToVet} onTalkToVet={onTalkToVet}>
+        {children}
+      </WideShell>
+    );
+  }
+
   return (
     <div className="gv-root">
       <VettyHeader showTalkToVet={showTalkToVet} onTalkToVet={onTalkToVet} />
       <div className="gv-content-wrap">
-        <div className={wide ? 'gv-shell gv-shell-wide' : 'gv-shell'}>
+        <div className="gv-shell">
           {mockMode && (
             <div className="gv-mock-banner">
               Mock mode &mdash; no real API, SMS, or Stripe calls. Any 6-digit code works.

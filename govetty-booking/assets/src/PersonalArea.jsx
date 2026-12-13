@@ -412,7 +412,7 @@ export default function PersonalArea() {
   const activePlanCount = pets.filter((p) => p.subscription_active).length;
 
   return (
-    <Shell eyebrow="Personal Area" wide showTalkToVet>
+    <Shell wide showTalkToVet>
       {loading ? (
         <Loading label="Loading your account…" />
       ) : error === 'not_logged_in' ? (
@@ -431,6 +431,7 @@ export default function PersonalArea() {
       ) : (
         <div className="gv-pa-layout">
           <nav className="gv-pa-sidenav">
+            <div className="gv-pa-sidenav-label">Client portal</div>
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.key}
@@ -441,6 +442,21 @@ export default function PersonalArea() {
                 {item.label}
               </button>
             ))}
+            <div className="gv-pa-sidenav-foot">
+              <strong className="gv-pa-sidenav-name">
+                {customer?.first_name} {customer?.last_name}
+              </strong>
+              <span className="gv-pa-sidenav-role">My account</span>
+              {/* Delegated to the sitewide login-widget.js click handler
+                  (see Govetty_Shortcodes::render_login()'s logged-in menu
+                  item) -- that script is already enqueued on every page
+                  and listens for [data-govetty-logout] clicks on the
+                  document, so no logout logic needs to be duplicated
+                  here. */}
+              <button type="button" className="gv-btn-link gv-pa-sidenav-logout" data-govetty-logout="1" data-redirect="/">
+                Log out
+              </button>
+            </div>
           </nav>
 
           <div className="gv-pa-content">
