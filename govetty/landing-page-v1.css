@@ -1,0 +1,508 @@
+/* =========================================================
+   Landing Page v1 (Vetty) — template-landing-page-v1.php
+   Every rule is scoped to body.landing-page-v1 so the active
+   theme's CSS and this page don't fight each other.
+   ========================================================= */
+body.landing-page-v1 {
+    --maroon:      #6b0310;   /* logo, headings, footer */
+    --maroon-dark: #300205;   /* dark sections */
+    --red:         #990823;   /* step circles, checks */
+    --rose:        #cf8e93;   /* price strip, accents */
+    --rose-light:  #f7e6e3;   /* icon circles */
+    --cream:       #fff7f2;   /* page background */
+    --ink:         #1b0a0b;   /* body text */
+    --line:        #c9c0bf;
+    --radius-lg:   28px;
+    --header-h:    112px;
+    --adminbar-h:  0px;
+    --gutter:      24px;
+    --font: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+
+    margin: 0;
+    padding: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--cream);
+    font-size: 18px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: hidden;
+}
+body.landing-page-v1.admin-bar { --adminbar-h: 32px; }
+
+html:has(body.landing-page-v1) { scroll-behavior: smooth; }
+/* Anchor targets land below the sticky header (+ admin bar) */
+.landing-page-v1 [id] { scroll-margin-top: calc(var(--header-h) + var(--adminbar-h)); }
+@media (prefers-reduced-motion: reduce) {
+    html:has(body.landing-page-v1) { scroll-behavior: auto; }
+}
+
+.landing-page-v1 *, .landing-page-v1 *::before, .landing-page-v1 *::after { box-sizing: border-box; }
+.landing-page-v1 img { max-width: 100%; height: auto; display: block; }
+.landing-page-v1 a { color: inherit; text-decoration: none; }
+.landing-page-v1 a:focus-visible,
+.landing-page-v1 button:focus-visible,
+.landing-page-v1 summary:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+.landing-page-v1 h1, .landing-page-v1 h2, .landing-page-v1 h3, .landing-page-v1 h4 {
+    margin: 0; padding: 0;
+    font-family: var(--font);
+    line-height: 1.1;
+    font-weight: 700;
+    text-transform: none;
+    color: inherit;
+}
+.landing-page-v1 p { margin: 0; }
+
+.landing-page-v1 .container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+}
+
+/* Skip link */
+.landing-page-v1 .lpv1-skip-link {
+    position: absolute; left: 12px; top: -100px; z-index: 1000;
+    background: var(--maroon); color: #fff; padding: 10px 16px; border-radius: 6px;
+}
+.landing-page-v1 .lpv1-skip-link:focus { top: calc(var(--adminbar-h) + 12px); }
+
+/* ---------- Buttons ---------- */
+.landing-page-v1 .btn {
+    display: inline-block;
+    padding: 9px 34px;
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    text-align: center;
+    transition: background .2s, color .2s, border-color .2s;
+    border: 2px solid transparent;
+    cursor: pointer;
+    box-shadow: none;
+}
+.landing-page-v1 .btn-solid { background: var(--maroon); color: #fff; padding: 8px 20px; font-size: 17px; white-space: nowrap; }
+.landing-page-v1 .btn-solid:hover { background: var(--red); color: #fff; }
+.landing-page-v1 .btn-outline { border-color: var(--rose); color: var(--rose); background: transparent; }
+.landing-page-v1 .btn-outline:hover { background: var(--rose); color: var(--maroon-dark); }
+.landing-page-v1 .btn-light { background: var(--cream); color: var(--maroon); }
+.landing-page-v1 .btn-light:hover { background: var(--rose); color: var(--maroon-dark); }
+
+/* ---------- Header ---------- */
+.landing-page-v1 .site-header {
+    position: sticky;
+    top: var(--adminbar-h);
+    z-index: 100;
+    background: var(--cream);
+    height: var(--header-h);
+    box-shadow: 0 2px 4px rgba(0,0,0,.06);
+    margin: 0;
+}
+.landing-page-v1 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+.landing-page-v1 .logo { font-size: 56px; font-weight: 700; color: var(--maroon); letter-spacing: -.02em; line-height: 1; }
+.landing-page-v1 .main-nav { display: flex; align-items: center; gap: 72px; }
+.landing-page-v1 .main-nav ul { display: flex; gap: 64px; list-style: none; margin: 0; padding: 0; }
+.landing-page-v1 .main-nav li { margin: 0; padding: 0; }
+.landing-page-v1 .main-nav ul a { color: var(--maroon); font-weight: 600; font-size: 17px; }
+.landing-page-v1 .main-nav ul a:hover { color: var(--red); }
+.landing-page-v1 .nav-toggle { display: none; }
+
+/* ---------- Hero ---------- */
+/*
+ * Desktop (XD): solid maroon panel on the left, photo from 24% to the right edge,
+ * and the "Rectangle 4993" gradient laid over both — solid #310205 to ~22%
+ * of the width, fading to transparent at ~59% (850px of a 1440px artboard).
+ */
+.landing-page-v1 .hero {
+    position: relative;
+    background: #310205;
+    color: var(--cream);
+    min-height: 594px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+.landing-page-v1 .hero-media {
+    position: absolute;
+    inset: 0;
+}
+.landing-page-v1 .hero-media img {
+    position: absolute;
+    top: 0; bottom: 0; right: 0; left: 24%;
+    width: 76%; height: 100%; max-width: none;
+    object-fit: cover;
+    object-position: 100% 35%;
+}
+.landing-page-v1 .hero-media::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, #310205 0%, #310205 24%, rgba(49,2,5,0) 59%);
+    pointer-events: none;
+}
+/* CTA image is a real <img> (for srcset) that covers its box; anchored left to keep the woman + dog in view */
+.landing-page-v1 .cta-media img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; max-width: none;
+    object-fit: cover;
+    object-position: 0% 40%;
+}
+.landing-page-v1 .hero-content { position: relative; z-index: 1; padding-top: 72px; padding-bottom: 72px; }
+.landing-page-v1 .hero h1 { font-size: 84px; letter-spacing: -.02em; line-height: 1.04; margin-bottom: 30px; color: var(--cream); }
+.landing-page-v1 .hero p { max-width: 470px; font-size: 19px; line-height: 1.45; margin-bottom: 26px; }
+
+.landing-page-v1 .price-strip {
+    background: var(--rose);
+    color: #fff;
+    text-align: center;
+    padding: 24px 0;
+    font-size: 20px;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+}
+.landing-page-v1 .price-strip .sep { margin: 0 8px; }
+
+/* ---------- Sections ---------- */
+.landing-page-v1 .section { padding: 120px 0; }
+.landing-page-v1 .section.dark { background: var(--maroon-dark); color: var(--cream); }
+.landing-page-v1 .section-title { font-size: 52px; color: var(--maroon); text-align: center; letter-spacing: -.01em; }
+.landing-page-v1 .section-title.left { text-align: left; }
+.landing-page-v1 .section-intro { max-width: 680px; margin: 22px auto 0; text-align: center; font-size: 19px; }
+
+/* Concerns */
+.landing-page-v1 .concern-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    margin-top: 48px;
+    text-align: center;
+}
+.landing-page-v1 .concern-icon {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    background: var(--rose-light);
+    color: var(--red);
+    display: grid; place-items: center;
+    margin: 0 auto 26px;
+}
+/* Uploaded SVG icons: width comes from the inline % (see $concerns), height follows the SVG ratio */
+.landing-page-v1 .concern-icon img {
+    display: block;
+    height: auto;
+    max-width: 80%;
+    max-height: 70%;
+    object-fit: contain;
+}
+.landing-page-v1 .concern h3 { font-size: 20px; margin-bottom: 14px; }
+.landing-page-v1 .concern p { max-width: 240px; margin: 0 auto; }
+
+/* Split (vet call) */
+.landing-page-v1 .split { padding: 80px 0; }
+.landing-page-v1 .split-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 92px; align-items: center; }
+.landing-page-v1 .split-media { position: relative; }
+.landing-page-v1 .vet-photo { width: 100%; object-fit: cover; border-radius: var(--radius-lg); background: #4a1a1d; }
+.landing-page-v1 .pip-photo {
+    position: absolute; right: 2px; bottom: 2px;
+    width: 32%; aspect-ratio: 170 / 190; object-fit: cover;
+    border-radius: 18px;
+    border: 3px solid var(--cream);
+    background: #7a5a3a;
+}
+.landing-page-v1 .split-text h2 { font-size: 52px; letter-spacing: -.01em; margin-bottom: 36px; color: var(--cream); }
+.landing-page-v1 .split-text .lead { font-weight: 700; font-size: 20px; margin-bottom: 18px; max-width: 400px; }
+.landing-page-v1 .split-text p { font-size: 19px; max-width: 400px; margin-bottom: 40px; }
+
+/* Steps */
+.landing-page-v1 .step-grid {
+    list-style: none; margin: 48px auto 0; padding: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    max-width: 960px;
+}
+.landing-page-v1 .step { text-align: center; padding: 8px 32px 16px; margin: 0; }
+.landing-page-v1 .step + .step { border-left: 1px solid var(--ink); }
+.landing-page-v1 .step-num {
+    width: 110px; height: 110px; border-radius: 50%;
+    background: var(--red); color: #fff;
+    display: grid; place-items: center;
+    font-size: 58px; font-weight: 400; line-height: 1;
+    margin: 0 auto 30px;
+}
+.landing-page-v1 .step h3 { font-size: 32px; margin-bottom: 14px; }
+.landing-page-v1 .step p { max-width: 220px; margin: 0 auto; }
+
+/* Pricing */
+.landing-page-v1 .pricing { padding: 148px 0; }
+.landing-page-v1 .pricing-inner { display: grid; grid-template-columns: 1fr 1.3fr; gap: 64px; align-items: center; }
+.landing-page-v1 .pricing-text h2 { font-size: 46px; margin-bottom: 36px; max-width: 360px; color: var(--cream); }
+.landing-page-v1 .pricing-text h2 span { color: var(--rose); display: block; }
+.landing-page-v1 .pricing-text p { font-size: 19px; max-width: 420px; margin-bottom: 36px; }
+.landing-page-v1 .price-card {
+    background: var(--cream); color: var(--ink);
+    border-radius: var(--radius-lg);
+    padding: 48px 40px 48px 46px;
+    display: grid; grid-template-columns: auto 1fr; gap: 40px;
+}
+.landing-page-v1 .price-label { color: var(--maroon); font-size: 19px; }
+.landing-page-v1 .price-amount { color: var(--maroon); font-size: 86px; font-weight: 700; line-height: 1; letter-spacing: -.03em; display: flex; align-items: flex-start; }
+.landing-page-v1 .price-amount small { font-size: 19px; font-weight: 400; letter-spacing: 0; margin: 10px 0 0 6px; white-space: nowrap; }
+.landing-page-v1 .price-features { list-style: none; margin: 0; padding: 0; }
+.landing-page-v1 .price-features li {
+    display: flex; align-items: center; gap: 14px;
+    margin: 0;
+    padding: 12px 0;
+    font-size: 19px;
+    color: var(--ink);
+}
+.landing-page-v1 .price-features li svg { color: var(--red); flex-shrink: 0; }
+.landing-page-v1 .price-features li + li { border-top: 2px solid var(--line); }
+
+/* FAQ */
+.landing-page-v1 .faq-list { margin-top: 56px; border-top: 2px solid var(--line); }
+.landing-page-v1 .faq-item { border-bottom: 2px solid var(--line); margin: 0; }
+.landing-page-v1 .faq-item summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 26px 0;
+    font-size: 32px;
+    line-height: 1.2;
+    letter-spacing: -.01em;
+}
+.landing-page-v1 .faq-item summary::-webkit-details-marker { display: none; }
+.landing-page-v1 .faq-item summary::marker { content: ''; }
+.landing-page-v1 .faq-icon { position: relative; width: 26px; height: 26px; flex-shrink: 0; margin-left: 24px; margin-right: 16px; }
+.landing-page-v1 .faq-icon::before, .landing-page-v1 .faq-icon::after {
+    content: ''; position: absolute; background: var(--ink);
+    left: 50%; top: 50%; transform: translate(-50%, -50%);
+    transition: transform .25s;
+}
+.landing-page-v1 .faq-icon::before { width: 26px; height: 2px; }
+.landing-page-v1 .faq-icon::after  { width: 2px; height: 26px; }
+.landing-page-v1 .faq-item[open] .faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.landing-page-v1 .faq-answer { padding: 0 60px 28px 0; font-size: 19px; max-width: 900px; }
+
+/* Optional editor content */
+.landing-page-v1 .page-content { padding: 72px 0; }
+.landing-page-v1 .page-content .entry-content > * + * { margin-top: 1em; }
+
+/*
+ * Closing CTA (XD): full-bleed photo, #310205 fading in from the right —
+ * clear until ~52% of the width, solid from ~74% — text starting at ~63%.
+ */
+.landing-page-v1 .cta-banner {
+    position: relative;
+    background: #310205;
+    color: var(--cream);
+    min-height: 540px;
+    display: flex; align-items: center;
+    overflow: hidden;
+}
+.landing-page-v1 .cta-media { position: absolute; inset: 0; }
+.landing-page-v1 .cta-media::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(49,2,5,0) 0%, rgba(49,2,5,0) 52%, #310205 74%, #310205 100%);
+    pointer-events: none;
+}
+.landing-page-v1 .cta-content {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: flex-start;
+    max-width: none; margin: 0;
+    padding: 64px var(--gutter) 64px 63%; /* % = of the banner width, so text tracks the fade */
+}
+.landing-page-v1 .cta-content h2 { font-size: 58px; letter-spacing: -.02em; line-height: 1.12; margin-bottom: 24px; color: var(--cream); }
+.landing-page-v1 .cta-content p { font-size: 19px; margin-bottom: 30px; }
+
+/* Footer */
+.landing-page-v1 .site-footer { background: var(--maroon); color: var(--rose-light); padding: 80px 0 32px; margin: 0; }
+
+/*
+ * Full-width guard: many themes style .site-header / .site-footer / footer
+ * (fixed width, max-width, float, boxed margins, grid). Undo that here so
+ * the landing page's header and footer always span the whole viewport.
+ */
+body.landing-page-v1 { width: auto; max-width: none; }
+body.landing-page-v1 > .site-header,
+body.landing-page-v1 > .site-footer,
+body.landing-page-v1 > main {
+    display: block;
+    float: none;
+    clear: both;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+    left: auto;
+    right: auto;
+    transform: none;
+}
+body.landing-page-v1 > .site-header { position: sticky; }
+body.landing-page-v1 > .site-footer { position: relative; }
+.landing-page-v1 .footer-inner { display: grid; grid-template-columns: 1fr 1.6fr; gap: 48px; }
+.landing-page-v1 .footer-logo { font-size: 104px; font-weight: 700; letter-spacing: -.03em; line-height: 1; color: var(--rose-light); }
+.landing-page-v1 .footer-cols { display: flex; gap: 46px; padding-top: 30px; }
+.landing-page-v1 .footer-col h4 { font-size: 17px; letter-spacing: .14em; text-transform: uppercase; color: var(--rose); margin-bottom: 14px; }
+.landing-page-v1 .footer-col ul { list-style: none; margin: 0; padding: 0; }
+.landing-page-v1 .footer-col li { margin: 0 0 4px; }
+.landing-page-v1 .footer-col a { font-size: 18px; }
+.landing-page-v1 .footer-col a:hover { color: #fff; text-decoration: underline; }
+.landing-page-v1 .footer-bottom { margin-top: 64px; font-size: 14px; opacity: .7; }
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+@media (max-width: 1100px) {
+    .landing-page-v1 .main-nav { gap: 32px; }
+    .landing-page-v1 .main-nav ul { gap: 28px; }
+    .landing-page-v1 .hero h1 { font-size: 68px; }
+    .landing-page-v1 .section-title, .landing-page-v1 .split-text h2 { font-size: 42px; }
+    .landing-page-v1 .split-inner { gap: 48px; }
+    .landing-page-v1 .pricing-inner { grid-template-columns: 1fr; }
+    .landing-page-v1 .pricing-text h2 { max-width: none; }
+    .landing-page-v1 .cta-banner { min-height: 460px; }
+    .landing-page-v1 .cta-media::after { background: linear-gradient(90deg, rgba(49,2,5,0) 0%, rgba(49,2,5,0) 42%, #310205 66%, #310205 100%); }
+    .landing-page-v1 .cta-content { padding-left: 57%; }
+    .landing-page-v1 .cta-content h2 { font-size: 48px; }
+    .landing-page-v1 .concern-grid { gap: 24px; }
+}
+
+/* WP admin bar is 46px tall at this width */
+@media (max-width: 782px) {
+    body.landing-page-v1.admin-bar { --adminbar-h: 46px; }
+}
+
+/* Tablet & mobile */
+@media (max-width: 860px) {
+    body.landing-page-v1 { --header-h: 72px; font-size: 17px; }
+    .landing-page-v1 .logo { font-size: 38px; }
+
+    .landing-page-v1 .nav-toggle {
+        display: flex; flex-direction: column; justify-content: center; gap: 5px;
+        width: 44px; height: 44px; padding: 10px; margin-right: -10px;
+        background: none; border: 0; border-radius: 6px; cursor: pointer;
+        box-shadow: none;
+    }
+    .landing-page-v1 .nav-toggle:hover, .landing-page-v1 .nav-toggle:focus { background: none; }
+    .landing-page-v1 .nav-toggle span { display: block; width: 24px; height: 2px; background: var(--maroon); border-radius: 2px; transition: transform .25s, opacity .25s; }
+    .landing-page-v1 .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .landing-page-v1 .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+    .landing-page-v1 .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .landing-page-v1 .main-nav {
+        position: absolute; top: 100%; left: 0; right: 0;
+        background: var(--cream);
+        flex-direction: column; align-items: stretch; gap: 16px;
+        padding: 8px var(--gutter) 24px;
+        box-shadow: 0 12px 20px rgba(0,0,0,.10);
+        border-top: 1px solid rgba(107,3,16,.08);
+        max-height: calc(100vh - var(--header-h) - var(--adminbar-h));
+        max-height: calc(100dvh - var(--header-h) - var(--adminbar-h));
+        overflow-y: auto;
+        display: none;
+    }
+    .landing-page-v1 .main-nav.is-open { display: flex; }
+    .landing-page-v1 .main-nav ul { flex-direction: column; gap: 0; }
+    .landing-page-v1 .main-nav ul a { display: block; padding: 14px 0; font-size: 18px; border-bottom: 1px solid rgba(107,3,16,.08); }
+    .landing-page-v1 .main-nav .btn-solid { padding: 12px 20px; }
+
+    .landing-page-v1 .section { padding: 72px 0; }
+
+    /* Mobile hero: photo on top, fading down into the maroon text panel */
+    .landing-page-v1 .hero { min-height: 0; flex-direction: column; align-items: stretch; }
+    .landing-page-v1 .hero-media { position: relative; inset: auto; width: 100%; aspect-ratio: 16 / 10; max-height: 460px; }
+    .landing-page-v1 .hero-media img { left: 0; width: 100%; object-position: 72% 30%; }
+    .landing-page-v1 .hero-media::after { background: linear-gradient(180deg, rgba(49,2,5,0) 45%, #310205 100%); }
+    .landing-page-v1 .hero-content { margin-top: -48px; padding-top: 0; padding-bottom: 56px; }
+    .landing-page-v1 .hero h1 { font-size: 52px; margin-bottom: 24px; }
+    .landing-page-v1 .hero p { font-size: 17px; }
+
+    .landing-page-v1 .price-strip { font-size: 15px; padding: 16px 0; line-height: 1.6; }
+
+    .landing-page-v1 .section-intro { font-size: 17px; }
+    .landing-page-v1 .concern-grid { grid-template-columns: repeat(2, 1fr); row-gap: 48px; }
+    .landing-page-v1 .concern-icon { width: 96px; height: 96px; margin-bottom: 20px; }
+
+    .landing-page-v1 .split { padding: 64px 0; }
+    .landing-page-v1 .split-inner { grid-template-columns: 1fr; gap: 40px; }
+    .landing-page-v1 .split-media { max-width: 560px; width: 100%; margin: 0 auto; }
+    .landing-page-v1 .split-text h2 { margin-bottom: 24px; }
+    .landing-page-v1 .split-text p { font-size: 17px; max-width: none; margin-bottom: 32px; }
+    .landing-page-v1 .split-text .lead { max-width: none; }
+
+    .landing-page-v1 .step-grid { grid-template-columns: 1fr; margin-top: 32px; }
+    .landing-page-v1 .step { padding: 8px 0 16px; }
+    .landing-page-v1 .step + .step { border-left: 0; border-top: 1px solid var(--ink); padding-top: 32px; margin-top: 16px; }
+    .landing-page-v1 .step p { max-width: 320px; }
+    .landing-page-v1 .step-num { width: 88px; height: 88px; font-size: 46px; margin-bottom: 20px; }
+    .landing-page-v1 .step h3 { font-size: 28px; }
+
+    .landing-page-v1 .pricing { padding: 72px 0; }
+    .landing-page-v1 .pricing-inner { gap: 40px; }
+    .landing-page-v1 .pricing-text h2 { font-size: 36px; margin-bottom: 20px; }
+    .landing-page-v1 .pricing-text p { font-size: 17px; margin-bottom: 28px; }
+    .landing-page-v1 .price-card { grid-template-columns: 1fr; gap: 20px; padding: 32px 24px; border-radius: 22px; }
+    .landing-page-v1 .price-features li { font-size: 17px; }
+
+    .landing-page-v1 .faq-list { margin-top: 32px; }
+    .landing-page-v1 .faq-item summary { font-size: 21px; padding: 20px 0; }
+    .landing-page-v1 .faq-icon { width: 20px; height: 20px; margin-left: 16px; margin-right: 4px; }
+    .landing-page-v1 .faq-icon::before { width: 20px; }
+    .landing-page-v1 .faq-icon::after  { height: 20px; }
+    .landing-page-v1 .faq-answer { padding: 0 0 22px; font-size: 17px; }
+
+    /* Mobile CTA: photo on top, fading down into the maroon text panel (same as hero) */
+    .landing-page-v1 .cta-banner { min-height: 0; flex-direction: column; align-items: stretch; }
+    .landing-page-v1 .cta-media { position: relative; inset: auto; width: 100%; aspect-ratio: 4 / 3; max-height: 520px; }
+    .landing-page-v1 .cta-media img { object-position: 22% center; }
+    .landing-page-v1 .cta-media::after { background: linear-gradient(180deg, rgba(49,2,5,0) 72%, #310205 100%); }
+    .landing-page-v1 .cta-content { margin-top: 0; padding: 28px var(--gutter) 64px; }
+    .landing-page-v1 .cta-content h2 { font-size: 44px; }
+    .landing-page-v1 .cta-content p { font-size: 17px; }
+
+    .landing-page-v1 .site-footer { padding: 56px 0 28px; }
+    .landing-page-v1 .footer-inner { grid-template-columns: 1fr; gap: 32px; }
+    .landing-page-v1 .footer-logo { font-size: 72px; }
+    .landing-page-v1 .footer-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 24px; padding-top: 0; }
+    .landing-page-v1 .footer-col a { display: inline-block; padding: 4px 0; font-size: 17px; }
+    .landing-page-v1 .footer-bottom { margin-top: 40px; }
+}
+
+/* Below 600px the WP admin bar scrolls away, so the header sticks to the top */
+@media (max-width: 600px) {
+    body.landing-page-v1.admin-bar { --adminbar-h: 0px; }
+}
+
+/* Phones */
+@media (max-width: 560px) {
+    body.landing-page-v1 { --gutter: 20px; }
+    .landing-page-v1 .concern-grid { grid-template-columns: 1fr; row-gap: 40px; }
+    .landing-page-v1 .section-title, .landing-page-v1 .split-text h2 { font-size: 34px; }
+    .landing-page-v1 .hero h1 { font-size: 44px; }
+    .landing-page-v1 .hero .btn,
+    .landing-page-v1 .split-text .btn,
+    .landing-page-v1 .pricing-text .btn,
+    .landing-page-v1 .cta-content .btn { display: block; width: 100%; }
+    .landing-page-v1 .cta-content { align-items: stretch; }
+    .landing-page-v1 .price-strip-item { display: block; }
+    .landing-page-v1 .price-strip .sep { display: none; }
+    .landing-page-v1 .pricing-text h2 { font-size: 32px; }
+    .landing-page-v1 .price-amount { font-size: 68px; }
+    .landing-page-v1 .faq-item summary { font-size: 19px; }
+    .landing-page-v1 .cta-content h2 { font-size: 38px; }
+    .landing-page-v1 .footer-logo { font-size: 60px; }
+    .landing-page-v1 .footer-cols { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 360px) {
+    .landing-page-v1 .hero h1 { font-size: 38px; }
+    .landing-page-v1 .section-title, .landing-page-v1 .split-text h2 { font-size: 30px; }
+    .landing-page-v1 .logo { font-size: 34px; }
+}
+
+/* Lock page scroll behind the open mobile menu */
+body.landing-page-v1.lpv1-menu-open { overflow: hidden; }

@@ -3,9 +3,10 @@
  * Template Name: Prices Template — V3 (Landing Page V3 style)
  * Post Type: page
  * Description: "Prices" page styled to match landing-page-v3: rose eyebrows,
- * rounded rose-light cards, red step-number badges. Plan pricing comes from
- * the booking plugin's /billing/getPlans (see go_vetty_pricing_plans() in
- * functions.php), not hard-coded here.
+ * rounded rose-light cards, red step-number badges. Three sections only —
+ * hero, pricing, included. Plan pricing comes from the booking plugin's
+ * /billing/getPlans (see go_vetty_pricing_plans() in functions.php), not
+ * hard-coded here.
  */
 
 // Safety check to prevent direct file access
@@ -59,7 +60,7 @@ $check    = go_vetty_pricing_check_icon();
 							<?php endforeach; ?>
 						</ul>
 
-						<a href="/talk-to-a-vet/?plan_key=<?php echo esc_attr( $plan['plan_key'] ); ?>" class="pv3-btn <?php echo $plan['featured'] ? 'pv3-btn--dark' : 'pv3-btn--rose'; ?>"><?php echo esc_html( $plan['cta'] ); ?></a>
+						<a href="/talk-to-a-vet/?plan_key=<?php echo esc_attr( $plan['plan_key'] ); ?>" class="pv3-btn <?php echo $plan['featured'] ? 'pv3-btn--rose' : 'pv3-btn--dark'; ?>"><?php echo esc_html( $plan['cta'] ); ?></a>
 					</li>
 				<?php endforeach; ?>
 			</ul>
@@ -94,38 +95,6 @@ $check    = go_vetty_pricing_check_icon();
 					<p class="pv3-included-item__desc">A written summary of every visit, ready to share with your clinic.</p>
 				</li>
 			</ul>
-		</div>
-	</section>
-
-	<!-- ============ FAQ ============ -->
-	<section class="pv3-section" id="faq" style="padding-top:0;">
-		<div class="pv3-container">
-			<span class="pv3-eyebrow">Frequently asked questions</span>
-			<h2 class="pv3-heading">Before you get started</h2>
-
-			<div class="pv3-faq-list">
-				<details class="pv3-faq-item">
-					<summary><span>What's included in every plan?</span><span class="pv3-faq-plus" aria-hidden="true"></span></summary>
-					<p class="pv3-faq-answer">Every plan includes a video call with a licensed vet, prescription routing, a written care summary, and 24/7 availability.</p>
-				</details>
-				<details class="pv3-faq-item">
-					<summary><span>How do the monthly appointments work?</span><span class="pv3-faq-plus" aria-hidden="true"></span></summary>
-					<p class="pv3-faq-answer">Your plan includes up to 4 virtual vet appointments each month. Book one whenever a concern comes up; unused appointments reset at the start of each billing month.</p>
-				</details>
-				<details class="pv3-faq-item">
-					<summary><span>Can I cancel anytime?</span><span class="pv3-faq-plus" aria-hidden="true"></span></summary>
-					<p class="pv3-faq-answer">Yes. Monthly and annual plans can be cancelled anytime from your Personal Area, no long-term contract required.</p>
-				</details>
-			</div>
-		</div>
-	</section>
-
-	<!-- ============ CLOSING CTA ============ -->
-	<section class="pv3-cta">
-		<div class="pv3-container">
-			<h2>The next time something comes up, start with Vetty</h2>
-			<p>Up to 4 virtual vet appointments every month for <strong><?php echo esc_html( $plans[1]['price'] ); ?></strong></p>
-			<a href="/talk-to-a-vet/" class="pv3-btn pv3-btn--rose">Ask Vetty</a>
 		</div>
 	</section>
 

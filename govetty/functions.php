@@ -123,9 +123,12 @@ function go_vetty_purged_assets() {
         // Prices template variants are matched to page template file, not slug,
         // so they still load correctly whatever slug the page is given.
         $template_styles = array(
-            'template-prices-v1.php' => 'prices-v1.css',
-            'template-prices-v2.php' => 'prices-v2.css',
-            'template-prices-v3.php' => 'prices-v3.css',
+            'template-prices-v1.php'       => 'prices-v1.css',
+            'template-prices-v2.php'       => 'prices-v2.css',
+            'template-prices-v3.php'       => 'prices-v3.css',
+            'template-landing-page-v1.php' => 'landing-page-v1.css',
+            'template-landing-page-v2.php' => 'landing-page-v2.css',
+            'template-landing-page-v3.php' => 'landing-page-v3.css',
         );
 
         foreach ( $template_styles as $template => $file ) {

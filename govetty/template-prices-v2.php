@@ -4,8 +4,9 @@
  * Post Type: page
  * Description: "Prices" page styled to match landing-page-v2: pill buttons,
  * decorative maroon circles, dark pricing panel with rose-light cards.
- * Plan pricing comes from the booking plugin's /billing/getPlans
- * (see go_vetty_pricing_plans() in functions.php), not hard-coded here.
+ * Three sections only — hero, pricing, included. Plan pricing comes from
+ * the booking plugin's /billing/getPlans (see go_vetty_pricing_plans() in
+ * functions.php), not hard-coded here.
  */
 
 // Safety check to prevent direct file access
@@ -102,38 +103,6 @@ $monthly  = $plans[1];
 					<p class="pv2-included-item__desc">A written summary of every visit, ready to share with your clinic.</p>
 				</li>
 			</ul>
-		</div>
-	</section>
-
-	<!-- ============ FAQ ============ -->
-	<section class="pv2-section" id="faq" style="padding-top:0;">
-		<div class="pv2-container">
-			<h2 class="pv2-heading">Frequently asked questions</h2>
-
-			<div class="pv2-faq-list">
-				<details class="pv2-faq-item">
-					<summary><span>What's included in every plan?</span><span class="pv2-faq-icon" aria-hidden="true"></span></summary>
-					<p class="pv2-faq-answer">Every plan includes a video call with a licensed vet, prescription routing, a written care summary, and 24/7 availability.</p>
-				</details>
-				<details class="pv2-faq-item">
-					<summary><span>How do the monthly appointments work?</span><span class="pv2-faq-icon" aria-hidden="true"></span></summary>
-					<p class="pv2-faq-answer">Your plan includes up to 4 virtual vet appointments each month. Book one whenever a concern comes up; unused appointments reset at the start of each billing month.</p>
-				</details>
-				<details class="pv2-faq-item">
-					<summary><span>Can I cancel anytime?</span><span class="pv2-faq-icon" aria-hidden="true"></span></summary>
-					<p class="pv2-faq-answer">Yes. Monthly and annual plans can be cancelled anytime from your Personal Area, no long-term contract required.</p>
-				</details>
-			</div>
-		</div>
-	</section>
-
-	<!-- ============ CLOSING CTA ============ -->
-	<section class="pv2-cta">
-		<div class="pv2-cta__shape" aria-hidden="true"></div>
-		<div class="pv2-container pv2-cta__inner">
-			<h2>Ready when your pet <span>needs you.</span></h2>
-			<p>Professional veterinary guidance, from home.</p>
-			<a href="/talk-to-a-vet/" class="pv2-btn pv2-btn--light">Ask Vetty</a>
 		</div>
 	</section>
 

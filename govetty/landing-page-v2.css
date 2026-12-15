@@ -1,0 +1,548 @@
+/* =========================================================
+   Landing Page v2 (Vetty — Concept 2) — template-landing-page-v2.php
+   Every rule is scoped to body.landing-page-v2 so the active
+   theme's CSS and this page don't fight each other.
+   ========================================================= */
+body.landing-page-v2 {
+    --maroon:      #6b0310;   /* headings, footer */
+    --maroon-dark: #300205;   /* dark sections, scrolled header, menu */
+    --maroon-mid:  #520612;   /* decorative circles */
+    --red:         #990823;   /* step numbers, checks */
+    --rose:        #cf8e93;   /* accent text */
+    --rose-light:  #f7e6e3;   /* cards, light buttons */
+    --cream:       #fff7f2;   /* page background */
+    --ink:         #1b0a0b;   /* body text */
+    --line:        #8f8584;
+    --radius:      16px;
+    --header-h:    80px;      /* height of the scrolled (compact) header */
+    --adminbar-h:  0px;
+    --gutter:      24px;
+    --font:  'Archivo', 'Helvetica Neue', Arial, sans-serif;
+    --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+
+    margin: 0;
+    padding: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--cream);
+    font-size: 18px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: hidden;
+}
+body.landing-page-v2.admin-bar { --adminbar-h: 32px; }
+
+html:has(body.landing-page-v2) { scroll-behavior: smooth; }
+/* Anchor targets land below the fixed header (+ admin bar) */
+.landing-page-v2 [id] { scroll-margin-top: calc(var(--header-h) + var(--adminbar-h)); }
+@media (prefers-reduced-motion: reduce) {
+    html:has(body.landing-page-v2) { scroll-behavior: auto; }
+}
+
+.landing-page-v2 *, .landing-page-v2 *::before, .landing-page-v2 *::after { box-sizing: border-box; }
+.landing-page-v2 img { max-width: 100%; height: auto; display: block; }
+.landing-page-v2 a { color: inherit; text-decoration: none; }
+.landing-page-v2 a:focus-visible,
+.landing-page-v2 button:focus-visible,
+.landing-page-v2 summary:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+.landing-page-v2 h1, .landing-page-v2 h2, .landing-page-v2 h3, .landing-page-v2 h4 {
+    margin: 0; padding: 0;
+    font-family: var(--font);
+    line-height: 1.1;
+    font-weight: 700;
+    text-transform: none;
+    color: inherit;
+}
+.landing-page-v2 p { margin: 0; }
+
+.landing-page-v2 .container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+}
+.landing-page-v2 .center { text-align: center; }
+
+/* Skip link */
+.landing-page-v2 .lpv2-skip-link {
+    position: absolute; left: 12px; top: -100px; z-index: 1000;
+    background: var(--maroon); color: #fff; padding: 10px 16px; border-radius: 6px;
+}
+.landing-page-v2 .lpv2-skip-link:focus { top: calc(var(--adminbar-h) + 12px); }
+
+/* ---------- Buttons (pill) ---------- */
+.landing-page-v2 .btn {
+    display: inline-block;
+    padding: 10px 40px;
+    border-radius: 999px;
+    font-family: var(--font);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+    text-transform: none;
+    letter-spacing: 0;
+    border: 2px solid transparent;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background .2s, color .2s, transform .2s;
+}
+.landing-page-v2 .btn:hover { transform: translateY(-1px); }
+.landing-page-v2 .btn-light { background: var(--rose-light); color: var(--maroon); }
+.landing-page-v2 .btn-light:hover { background: #fff; color: var(--maroon); }
+.landing-page-v2 .btn-solid { background: var(--maroon); color: #fff; }
+.landing-page-v2 .btn-solid:hover { background: var(--red); color: #fff; }
+
+/* ---------- Header (transparent over the hero, solid on scroll) ----------
+   Markup is <div class="site-header" role="banner"> and the toggle is .lpv2-menu-toggle
+   on purpose: the theme's header.css hides every .menu-toggle and forces every
+   <header> to position: relative !important on mobile. */
+.landing-page-v2 .site-header {
+    position: fixed;
+    top: var(--adminbar-h); left: 0; right: 0;
+    z-index: 100;
+    margin: 0;
+    padding: 36px 0;
+    background: transparent;
+    transition: background .3s, padding .3s, box-shadow .3s;
+}
+.landing-page-v2 .site-header.is-scrolled {
+    background: var(--maroon-dark);
+    padding: 14px 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,.2);
+}
+.landing-page-v2 .header-inner { display: flex; align-items: center; justify-content: space-between; }
+.landing-page-v2 .logo {
+    font-family: var(--serif);
+    font-size: 50px; font-weight: 700;
+    color: var(--cream);
+    line-height: 1; letter-spacing: -.01em;
+    transition: font-size .3s;
+}
+.landing-page-v2 .site-header.is-scrolled .logo { font-size: 38px; }
+
+/* Hamburger — all screen sizes (the menu is always off-canvas) */
+.landing-page-v2 .lpv2-menu-toggle,
+.landing-page-v2 .lpv2-menu-toggle:hover,
+.landing-page-v2 .lpv2-menu-toggle:focus {
+    position: relative;
+    width: 44px; height: 44px; min-height: 0; padding: 0; margin: 0;
+    background: none; border: 0; border-radius: 0; box-shadow: none;
+    cursor: pointer;
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 9px;
+}
+.landing-page-v2 .lpv2-menu-toggle span { display: block; height: 2px; background: var(--cream); border-radius: 2px; transition: width .3s; }
+.landing-page-v2 .lpv2-menu-toggle span:nth-child(1) { width: 26px; }
+.landing-page-v2 .lpv2-menu-toggle span:nth-child(2),
+.landing-page-v2 .lpv2-menu-toggle span:nth-child(3) { width: 40px; }
+.landing-page-v2 .lpv2-menu-toggle:hover span:nth-child(1) { width: 40px; }
+
+/* ---------- Off-canvas menu (slides in from the right) ---------- */
+.landing-page-v2 .offcanvas-backdrop {
+    position: fixed; inset: 0; z-index: 110;
+    background: rgba(27, 10, 11, .55);
+    opacity: 0; visibility: hidden;
+    transition: opacity .3s, visibility .3s;
+}
+.landing-page-v2 .offcanvas {
+    position: fixed;
+    top: var(--adminbar-h); right: 0; bottom: 0;
+    z-index: 120;
+    width: min(440px, 88vw);
+    display: flex; flex-direction: column;
+    padding: 28px 40px 40px;
+    background: var(--maroon-dark);
+    color: var(--cream);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: -12px 0 40px rgba(0,0,0,.3);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform .35s cubic-bezier(.2,.7,.2,1), visibility .35s;
+}
+/* Visible instantly on open (so focus can move in); stays visible until the slide-out ends on close */
+.landing-page-v2 .offcanvas.is-open {
+    transform: none;
+    visibility: visible;
+    transition: transform .35s cubic-bezier(.2,.7,.2,1), visibility 0s;
+}
+body.landing-page-v2.lpv2-menu-open .offcanvas-backdrop { opacity: 1; visibility: visible; }
+
+.landing-page-v2 .offcanvas-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 56px; }
+.landing-page-v2 .offcanvas-head .logo { font-size: 38px; }
+.landing-page-v2 .offcanvas-close,
+.landing-page-v2 .offcanvas-close:hover,
+.landing-page-v2 .offcanvas-close:focus {
+    width: 44px; height: 44px; min-height: 0; padding: 0; margin: 0 -8px 0 0;
+    display: grid; place-items: center;
+    background: none; border: 0; border-radius: 0; box-shadow: none;
+    color: var(--cream);
+    cursor: pointer;
+}
+.landing-page-v2 .offcanvas-close:hover { color: var(--rose); }
+.landing-page-v2 .offcanvas-nav ul { list-style: none; margin: 0 0 40px; padding: 0; }
+.landing-page-v2 .offcanvas-nav li { margin: 0; padding: 0; border-bottom: 1px solid rgba(255,247,242,.14); }
+.landing-page-v2 .offcanvas-nav a {
+    display: block;
+    padding: 16px 0;
+    color: var(--cream);
+    font-size: 32px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15;
+    transition: color .2s, padding-left .2s;
+}
+.landing-page-v2 .offcanvas-nav a:hover { color: var(--rose); padding-left: 6px; }
+.landing-page-v2 .offcanvas-cta { align-self: flex-start; }
+
+/* "Talk to a Vet" — maroon pill inside the menu list */
+.landing-page-v2 .offcanvas-nav li.offcanvas-nav-cta { border-bottom: 0; padding-top: 32px; }
+.landing-page-v2 .offcanvas-nav .btn-solid {
+    display: inline-block;
+    padding: 12px 36px;
+    font-size: 19px; font-weight: 600; letter-spacing: 0; line-height: 1.45;
+    background: var(--maroon);
+    color: #fff;
+    border: 2px solid rgba(255, 247, 242, .22);   /* lifts the maroon off the dark panel */
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+}
+.landing-page-v2 .offcanvas-nav .btn-solid:hover { background: var(--red); color: #fff; border-color: var(--red); padding-left: 36px; }
+@media (prefers-reduced-motion: reduce) {
+    .landing-page-v2 .offcanvas, .landing-page-v2 .offcanvas-backdrop { transition: none; }
+}
+
+/* ---------- Hero ---------- */
+.landing-page-v2 .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--maroon-dark);
+    color: var(--cream);
+    min-height: 760px;
+    display: flex; align-items: center;
+}
+.landing-page-v2 .hero-circle {
+    position: absolute;
+    width: 980px; height: 980px;
+    border-radius: 50%;
+    background: var(--maroon-mid);
+    right: -200px; top: -400px;
+}
+.landing-page-v2 .hero-inner {
+    position: relative;
+    display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px;
+    align-items: center;
+    padding-top: 150px; padding-bottom: 80px;
+}
+.landing-page-v2 .hero h1 { font-size: 58px; letter-spacing: -.02em; line-height: 1.12; margin-bottom: 40px; color: var(--cream); }
+.landing-page-v2 .hero h1 span { display: block; color: var(--rose); }
+.landing-page-v2 .hero-text > p { font-size: 22px; max-width: 530px; margin-bottom: 34px; }
+
+.landing-page-v2 .hero-offer {
+    display: flex; align-items: center;
+    max-width: 530px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 0;
+    margin-bottom: 36px;
+}
+.landing-page-v2 .offer-price {
+    display: flex; align-items: flex-end;
+    padding-right: 30px;
+    border-right: 1px solid var(--line);
+    font-size: 58px; font-weight: 700; color: var(--rose);
+    letter-spacing: -.03em; line-height: 1;
+}
+.landing-page-v2 .offer-price small { white-space: nowrap; font-size: 24px; font-weight: 400; color: var(--cream); letter-spacing: 0; margin: 0 0 6px 6px; }
+.landing-page-v2 .offer-appts { display: flex; align-items: center; gap: 12px; padding-left: 18px; font-weight: 700; font-size: 24px; line-height: 1.1; }
+.landing-page-v2 .offer-appts .num { font-size: 58px; color: var(--rose); font-weight: 600; line-height: 1; }
+
+.landing-page-v2 .hero-phone img {
+    width: 100%; max-width: 460px;
+    margin-left: auto;
+    filter: drop-shadow(0 30px 40px rgba(0,0,0,.35));
+}
+
+/* ---------- Sections ---------- */
+.landing-page-v2 .section { padding: 128px 0; }
+.landing-page-v2 .section-title { font-size: 46px; color: var(--maroon); text-align: center; letter-spacing: -.01em; }
+.landing-page-v2 .section-intro { text-align: center; font-size: 23px; margin-top: 20px; }
+
+/* Old way cards */
+.landing-page-v2 .card-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px;
+    margin: 52px 0 70px;
+}
+.landing-page-v2 .pain-card { background: var(--rose-light); border-radius: var(--radius); padding: 22px 26px 34px; }
+/* Icon slot: fixed height so every title lines up; each SVG keeps its own size, sitting on the baseline */
+.landing-page-v2 .pain-icon {
+    height: 78px;
+    display: flex; align-items: flex-end; justify-content: flex-start;
+    margin-bottom: 24px;
+}
+.landing-page-v2 .pain-icon img { width: auto; height: auto; max-height: 100%; max-width: 100%; }
+.landing-page-v2 .pain-card h3 { font-size: 20px; margin-bottom: 14px; color: var(--ink); }
+.landing-page-v2 .pain-card p { font-size: 15.5px; line-height: 1.45; }
+
+/* Without / With */
+.landing-page-v2 .compare {
+    position: relative; overflow: hidden;
+    background: var(--maroon-dark); color: var(--cream);
+    padding: 94px 0 110px;
+}
+.landing-page-v2 .compare-shape { position: absolute; border-radius: 50%; background: var(--maroon-mid); }
+.landing-page-v2 .compare-shape-left  { width: 900px; height: 900px; left: -650px; top: -260px; opacity: .55; }
+.landing-page-v2 .compare-shape-right { width: 1000px; height: 1000px; right: -480px; top: 190px; }
+.landing-page-v2 .compare-inner { position: relative; display: grid; grid-template-columns: 1fr 1fr; }
+.landing-page-v2 .compare-col { padding: 0 64px 0 92px; }
+.landing-page-v2 .compare-col + .compare-col { border-left: 1px solid var(--line); padding-left: 112px; }
+.landing-page-v2 .compare-col h2 { font-size: 46px; letter-spacing: -.01em; margin-bottom: 24px; color: var(--cream); }
+.landing-page-v2 .dot-list { list-style: none; margin: 0; padding: 0; }
+.landing-page-v2 .dot-list li { position: relative; padding-left: 36px; font-size: 25px; line-height: 1.25; margin: 0 0 18px; max-width: 300px; }
+.landing-page-v2 .dot-list li::before {
+    content: ''; position: absolute; left: 0; top: .42em;
+    width: 15px; height: 15px; border-radius: 50%;
+}
+.landing-page-v2 .dot-list.hollow li::before { border: 1.5px solid var(--cream); }
+.landing-page-v2 .dot-list.filled li::before { background: var(--rose); }
+
+/* How it works */
+.landing-page-v2 .how-steps { list-style: none; margin: 52px 0 0; padding: 0; display: flex; flex-direction: column; gap: 70px; }
+.landing-page-v2 .how-step { display: grid; grid-template-columns: 1fr 1fr; gap: 90px; align-items: center; margin: 0; }
+.landing-page-v2 .how-step.reverse .how-media { order: 2; }
+.landing-page-v2 .how-step.reverse .how-text { padding-left: 90px; }
+.landing-page-v2 .how-media img { width: 100%; aspect-ratio: 1140 / 740; object-fit: cover; border-radius: var(--radius); }
+.landing-page-v2 .step-num {
+    display: inline-grid; place-items: center;
+    width: 50px; height: 50px; border-radius: 50%;
+    background: var(--red); color: #fff; font-size: 26px; line-height: 1;
+    margin-bottom: 20px;
+}
+.landing-page-v2 .how-text h3 { font-size: 46px; color: var(--maroon); letter-spacing: -.01em; margin-bottom: 22px; }
+.landing-page-v2 .how-text p { font-size: 23px; max-width: 400px; }
+
+/* Pricing */
+.landing-page-v2 .pricing { padding: 70px 0 120px; }
+.landing-page-v2 .pricing-box {
+    position: relative;
+    display: grid; grid-template-columns: 1fr 1.65fr; align-items: center;
+    width: 85%;
+    background: var(--maroon-dark); color: var(--cream);
+    border-radius: 12px;
+    padding: 110px 0 110px 92px;
+}
+.landing-page-v2 .pricing-text h2 { font-size: 40px; letter-spacing: -.01em; margin-bottom: 30px; color: var(--cream); }
+.landing-page-v2 .pricing-text h2 span { color: var(--rose); display: block; }
+.landing-page-v2 .pricing-text p { font-size: 19px; max-width: 280px; margin-bottom: 36px; }
+.landing-page-v2 .price-card {
+    position: relative;
+    margin-right: -180px;           /* card overlaps past the dark box */
+    transform: translateY(-50px);
+    background: var(--rose-light); color: var(--ink);
+    border-radius: var(--radius);
+    padding: 52px 56px 48px 32px;
+    display: grid; grid-template-columns: auto 1fr; gap: 36px;
+}
+.landing-page-v2 .price-label { color: var(--maroon); font-size: 19px; }
+.landing-page-v2 .price-amount { color: var(--maroon); font-size: 80px; font-weight: 700; line-height: 1; letter-spacing: -.03em; display: flex; align-items: flex-start; }
+.landing-page-v2 .price-amount small { font-size: 19px; font-weight: 400; letter-spacing: 0; margin: 8px 0 0 6px; white-space: nowrap; }
+.landing-page-v2 .price-features { list-style: none; margin: 0; padding: 0; }
+.landing-page-v2 .price-features li { display: flex; align-items: center; gap: 14px; margin: 0; padding: 12px 0 10px; font-size: 19px; }
+.landing-page-v2 .price-features li svg { color: var(--red); flex-shrink: 0; }
+.landing-page-v2 .price-features li + li { border-top: 1.5px solid var(--line); }
+
+/* FAQ */
+.landing-page-v2 .faq { padding-top: 70px; }
+.landing-page-v2 .faq-inner { display: grid; grid-template-columns: 184px 1fr; align-items: start; }
+.landing-page-v2 .faq-title { font-size: 46px; color: var(--maroon); letter-spacing: -.01em; padding-top: 12px; }
+.landing-page-v2 .faq-list { max-width: 890px; }
+.landing-page-v2 .faq-item { border-bottom: 1.5px solid var(--line); }
+.landing-page-v2 .faq-item summary {
+    list-style: none; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 0 22px;
+    font-size: 32px; letter-spacing: -.01em; line-height: 1.2;
+}
+.landing-page-v2 .faq-item:first-child summary { padding-top: 10px; }
+.landing-page-v2 .faq-item summary::-webkit-details-marker { display: none; }
+.landing-page-v2 .faq-item summary::marker { content: ''; }
+.landing-page-v2 .faq-icon { position: relative; width: 26px; height: 26px; flex-shrink: 0; margin: 0 16px 0 24px; }
+.landing-page-v2 .faq-icon::before, .landing-page-v2 .faq-icon::after {
+    content: ''; position: absolute; background: var(--ink);
+    left: 50%; top: 50%; transform: translate(-50%, -50%);
+    transition: transform .25s;
+}
+.landing-page-v2 .faq-icon::before { width: 26px; height: 2px; }
+.landing-page-v2 .faq-icon::after  { width: 2px; height: 26px; }
+.landing-page-v2 .faq-item[open] .faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.landing-page-v2 .faq-answer { padding: 0 60px 26px 0; font-size: 19px; }
+
+/* Closing CTA */
+.landing-page-v2 .cta-banner {
+    position: relative; overflow: hidden;
+    background: var(--maroon-dark); color: var(--cream);
+    text-align: center;
+    padding: 120px 0 80px;
+}
+.landing-page-v2 .cta-shape { position: absolute; width: 1100px; height: 1100px; border-radius: 50%; background: var(--maroon-mid); opacity: .6; left: -500px; top: -470px; }
+.landing-page-v2 .cta-inner { position: relative; }
+.landing-page-v2 .cta-banner h2 { font-size: 52px; letter-spacing: -.02em; color: var(--cream); }
+.landing-page-v2 .cta-banner h2 span { color: var(--rose); }
+.landing-page-v2 .cta-banner p { font-size: 23px; margin: 28px 0 40px; }
+
+/* Footer */
+/* theme footer.css styles every <footer> element with its own
+   max-width: clamp(1100px, 91.667vw, 1760px); margin: 0 auto — a boxed,
+   centered width. ".site-footer" here only overrode margin, not max-width,
+   so the footer sat left-aligned at that capped width with a gap on the
+   right. Reset both explicitly so it spans the full viewport. */
+.landing-page-v2 .site-footer { background: var(--maroon); color: var(--cream); padding: 80px 0 32px; margin: 0; width: 100%; max-width: none; }
+.landing-page-v2 .footer-inner { display: grid; grid-template-columns: 1fr 1.6fr; gap: 48px; }
+.landing-page-v2 .footer-logo { font-family: var(--serif); font-size: 104px; font-weight: 700; line-height: 1; letter-spacing: -.01em; }
+.landing-page-v2 .footer-cols { display: flex; gap: 46px; padding-top: 14px; }
+.landing-page-v2 .footer-col h4 { font-size: 17px; letter-spacing: .1em; text-transform: uppercase; color: var(--rose); margin-bottom: 16px; }
+.landing-page-v2 .footer-col ul { list-style: none; margin: 0; padding: 0; }
+.landing-page-v2 .footer-col li { margin: 0 0 4px; }
+.landing-page-v2 .footer-col a { font-size: 18px; }
+.landing-page-v2 .footer-col a:hover { color: #fff; text-decoration: underline; }
+.landing-page-v2 .footer-bottom { margin-top: 70px; font-size: 14px; opacity: .65; }
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+@media (max-width: 1100px) {
+    .landing-page-v2 .hero h1 { font-size: 48px; }
+    .landing-page-v2 .compare-col { padding: 0 32px; }
+    .landing-page-v2 .compare-col + .compare-col { padding-left: 48px; }
+    .landing-page-v2 .how-step { gap: 48px; }
+    .landing-page-v2 .how-step.reverse .how-text { padding-left: 0; }
+    .landing-page-v2 .pricing-box { width: 100%; grid-template-columns: 1fr; padding: 64px 48px; gap: 40px; }
+    .landing-page-v2 .pricing-text p { max-width: 460px; }
+    .landing-page-v2 .price-card { margin-right: 0; transform: none; }
+}
+
+/* WP admin bar is 46px tall on tablets/phones */
+@media (max-width: 782px) {
+    body.landing-page-v2.admin-bar { --adminbar-h: 46px; }
+}
+
+@media (max-width: 860px) {
+    body.landing-page-v2 { font-size: 17px; --header-h: 72px; }
+    .landing-page-v2 .site-header { padding: 20px 0; }
+    .landing-page-v2 .site-header.is-scrolled { padding: 14px 0; }
+    .landing-page-v2 .logo,
+    .landing-page-v2 .site-header.is-scrolled .logo { font-size: 38px; }
+
+    .landing-page-v2 .hero { min-height: 0; }
+    .landing-page-v2 .hero-inner { grid-template-columns: 1fr; gap: 48px; padding-top: 120px; padding-bottom: 56px; }
+    .landing-page-v2 .hero-circle { width: 600px; height: 600px; right: -260px; top: auto; bottom: -120px; }
+    .landing-page-v2 .hero h1 { font-size: 40px; margin-bottom: 24px; }
+    .landing-page-v2 .hero-text > p { font-size: 19px; }
+    .landing-page-v2 .hero-phone img { max-width: 380px; margin: 0 auto; }
+    .landing-page-v2 .offer-price,
+    .landing-page-v2 .offer-appts .num { font-size: 44px; }
+    .landing-page-v2 .offer-price small,
+    .landing-page-v2 .offer-appts { font-size: 18px; }
+    .landing-page-v2 .offer-price { padding-right: 16px; }
+    .landing-page-v2 .offer-appts { padding-left: 16px; }
+
+    .landing-page-v2 .section { padding: 72px 0; }
+    .landing-page-v2 .section-title,
+    .landing-page-v2 .compare-col h2,
+    .landing-page-v2 .how-text h3,
+    .landing-page-v2 .faq-title { font-size: 34px; }
+    .landing-page-v2 .section-intro { font-size: 19px; }
+    .landing-page-v2 .card-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; margin: 40px 0 48px; }
+
+    .landing-page-v2 .compare { padding: 64px 0; }
+    .landing-page-v2 .compare-inner { grid-template-columns: 1fr; gap: 40px; }
+    .landing-page-v2 .compare-col,
+    .landing-page-v2 .compare-col + .compare-col { padding: 0; border-left: 0; }
+    .landing-page-v2 .compare-col + .compare-col { border-top: 1px solid var(--line); padding-top: 40px; }
+    .landing-page-v2 .dot-list li { font-size: 21px; max-width: none; }
+
+    .landing-page-v2 .how-steps { margin-top: 40px; gap: 56px; }
+    .landing-page-v2 .how-step,
+    .landing-page-v2 .how-step.reverse { grid-template-columns: 1fr; gap: 24px; }
+    .landing-page-v2 .how-step.reverse .how-media { order: 0; }
+    .landing-page-v2 .how-text h3 { margin-bottom: 12px; }
+    .landing-page-v2 .how-text p { font-size: 19px; }
+
+    .landing-page-v2 .pricing { padding: 40px 0 72px; }
+    .landing-page-v2 .pricing-box { padding: 48px 24px; }
+    .landing-page-v2 .pricing-text h2 { font-size: 34px; margin-bottom: 20px; }
+    .landing-page-v2 .pricing-text p { margin-bottom: 28px; }
+    .landing-page-v2 .price-card { grid-template-columns: 1fr; gap: 20px; padding: 32px 24px; }
+
+    .landing-page-v2 .faq-inner { grid-template-columns: 1fr; gap: 24px; }
+    .landing-page-v2 .faq-title { padding-top: 0; }
+    .landing-page-v2 .faq-item summary { font-size: 22px; }
+    .landing-page-v2 .faq-icon { width: 20px; height: 20px; margin: 0 4px 0 16px; }
+    .landing-page-v2 .faq-icon::before { width: 20px; }
+    .landing-page-v2 .faq-icon::after  { height: 20px; }
+    .landing-page-v2 .faq-answer { padding-right: 0; font-size: 17px; }
+
+    .landing-page-v2 .cta-banner { padding: 72px 0; }
+    .landing-page-v2 .cta-banner h2 { font-size: 36px; }
+    .landing-page-v2 .cta-banner h2 span { display: block; }
+    .landing-page-v2 .cta-banner p { font-size: 19px; margin: 20px 0 32px; }
+
+    .landing-page-v2 .site-footer { padding: 56px 0 28px; }
+    .landing-page-v2 .footer-inner { grid-template-columns: 1fr; gap: 32px; }
+    .landing-page-v2 .footer-logo { font-size: 72px; }
+    .landing-page-v2 .footer-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 24px; padding-top: 0; }
+    .landing-page-v2 .footer-col a { display: inline-block; padding: 4px 0; font-size: 17px; }
+    .landing-page-v2 .footer-bottom { margin-top: 40px; }
+}
+
+/* Below 600px the WP admin bar scrolls away, so the header sticks to the very top */
+@media (max-width: 600px) {
+    body.landing-page-v2.admin-bar .site-header { position: absolute; }
+    body.landing-page-v2.admin-bar .site-header.is-scrolled { position: fixed; top: 0; }
+    body.landing-page-v2.admin-bar .offcanvas { top: 0; }
+    body.landing-page-v2.admin-bar [id] { scroll-margin-top: var(--header-h); }
+}
+
+/* Phones */
+@media (max-width: 560px) {
+    body.landing-page-v2 { --gutter: 20px; }
+    .landing-page-v2 .card-grid { grid-template-columns: 1fr; }
+    .landing-page-v2 .hero h1 { font-size: 34px; }
+    .landing-page-v2 .hero-phone img { max-width: 300px; }
+    .landing-page-v2 .offer-price,
+    .landing-page-v2 .offer-appts .num { font-size: 40px; }
+    .landing-page-v2 .offer-price small,
+    .landing-page-v2 .offer-appts { font-size: 16px; }
+    .landing-page-v2 .offer-price { padding-right: 12px; }
+    .landing-page-v2 .offer-appts { padding-left: 12px; gap: 8px; }
+    .landing-page-v2 .hero .btn,
+    .landing-page-v2 .pricing-text .btn,
+    .landing-page-v2 .cta-banner .btn { display: block; width: 100%; }
+    .landing-page-v2 .section-title,
+    .landing-page-v2 .compare-col h2,
+    .landing-page-v2 .how-text h3,
+    .landing-page-v2 .faq-title { font-size: 30px; }
+    .landing-page-v2 .pricing-box { padding: 40px 20px; }
+    .landing-page-v2 .pricing-text h2 { font-size: 30px; }
+    .landing-page-v2 .price-card { padding: 28px 20px; }
+    .landing-page-v2 .price-amount { font-size: 64px; }
+    .landing-page-v2 .faq-item summary { font-size: 19px; }
+    .landing-page-v2 .cta-banner h2 { font-size: 32px; }
+    .landing-page-v2 .footer-logo { font-size: 60px; }
+    .landing-page-v2 .footer-cols { grid-template-columns: repeat(2, 1fr); }
+    .landing-page-v2 .offcanvas { padding: 22px 24px 32px; }
+    .landing-page-v2 .offcanvas-head { margin-bottom: 40px; }
+    .landing-page-v2 .offcanvas-nav a { font-size: 28px; }
+}
+
+/* Very narrow phones: stack the price + appointments offer */
+@media (max-width: 380px) {
+    .landing-page-v2 .hero h1 { font-size: 30px; }
+    .landing-page-v2 .hero-offer { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .landing-page-v2 .offer-price { border-right: 0; padding-right: 0; }
+    .landing-page-v2 .offer-appts { padding-left: 0; }
+    .landing-page-v2 .logo,
+    .landing-page-v2 .site-header.is-scrolled .logo { font-size: 34px; }
+}
+
+/* Lock page scroll behind the open off-canvas menu */
+body.landing-page-v2.lpv2-menu-open { overflow: hidden; }

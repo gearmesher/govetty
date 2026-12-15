@@ -2,7 +2,8 @@
    Vetty — Prices (v2) — template-prices-v2.php
    Visual language matched to landing-page-v2: pill buttons,
    decorative maroon circles, dark pricing panel with an
-   overlapping card. Scoped to .pv2-main.
+   overlapping card. Three sections only — hero, pricing,
+   included. Scoped to .pv2-main.
    ========================================================= */
 
 .pv2-main {
@@ -44,10 +45,15 @@
   transition: background .2s, color .2s, transform .2s;
 }
 .pv2-btn:hover { transform: translateY(-1px); }
-.pv2-btn--light { background: var(--pv2-rose-light); color: var(--pv2-maroon); }
-.pv2-btn--light:hover { background: #fff; }
-.pv2-btn--solid { background: var(--pv2-maroon); color: #fff; }
-.pv2-btn--solid:hover { background: var(--pv2-red); }
+/* Specificity note: every variant below is written as ".pv2-btn.pv2-btn--x"
+   (two classes) on purpose. ".pv2-main a { color: inherit }" above counts as
+   one class + one element, which otherwise outranks a single-class variant
+   selector and silently wins the cascade — that was swallowing every
+   button's intended text color and causing the invisible-button bug. */
+.pv2-btn.pv2-btn--light { background: var(--pv2-rose-light); color: var(--pv2-maroon); }
+.pv2-btn.pv2-btn--light:hover { background: #fff; }
+.pv2-btn.pv2-btn--solid { background: var(--pv2-maroon); color: #fff; }
+.pv2-btn.pv2-btn--solid:hover { background: var(--pv2-red); }
 
 /* ---------- Hero ---------- */
 .pv2-hero {
@@ -95,7 +101,26 @@
   border-radius: var(--pv2-radius); padding: 40px 32px 32px;
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
 }
-.pv2-plan--featured { transform: translateY(-16px); box-shadow: 0 30px 50px rgba(0,0,0,.35); }
+/* Featured (Annual) card: a richer dark-gradient treatment so it reads as
+   the premium pick, instead of the same light rose card as the other two
+   just nudged up a few pixels. */
+.pv2-plan--featured {
+  background: linear-gradient(160deg, var(--pv2-maroon) 0%, var(--pv2-maroon-mid) 100%);
+  color: var(--pv2-cream);
+  border: 2px solid var(--pv2-rose);
+  transform: scale(1.04) translateY(-16px);
+  box-shadow: 0 30px 60px rgba(0,0,0,.45);
+}
+.pv2-plan--featured .pv2-plan__name,
+.pv2-plan--featured .pv2-plan__tagline,
+.pv2-plan--featured .pv2-plan__period { color: var(--pv2-cream); }
+.pv2-plan--featured .pv2-plan__amount { color: var(--pv2-rose); }
+.pv2-plan--featured .pv2-plan__features li { color: var(--pv2-cream); }
+.pv2-plan--featured .pv2-plan__features li + li { border-top-color: rgba(255,247,242,.25); }
+.pv2-plan--featured .pv2-plan__features li svg { color: var(--pv2-rose); }
+.pv2-plan--featured .pv2-btn.pv2-btn--solid { background: var(--pv2-rose); color: var(--pv2-maroon-dark); }
+.pv2-plan--featured .pv2-btn.pv2-btn--solid:hover { background: #fff; }
+.pv2-plan--featured .pv2-plan__badge { background: var(--pv2-rose); color: var(--pv2-maroon-dark); }
 .pv2-plan__badge {
   position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
   background: var(--pv2-maroon); color: #fff; font-size: 12px; font-weight: 700;
@@ -106,50 +131,27 @@
 .pv2-plan__price { display: flex; align-items: flex-end; justify-content: center; gap: 2px; margin-top: 6px; }
 .pv2-plan__amount { font-size: 54px; font-weight: 800; color: var(--pv2-maroon); letter-spacing: -.02em; line-height: 1; }
 .pv2-plan__period { font-size: 16px; align-self: flex-end; transform: translateY(-.15em); }
-.pv2-plan__features { width: 100%; margin-top: 12px; }
+/* Specificity note: ".pv2-main ul { margin: 0 }" above (0,1,1) otherwise
+   outranks these single-class selectors (0,1,0) and silently zeroes their
+   margin-top — the same bug class as the button fix, applied to layout. */
+.pv2-main .pv2-plan__features { width: 100%; margin-top: 12px; }
 .pv2-plan__features li { display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15.5px; padding: 11px 0; }
 .pv2-plan__features li + li { border-top: 1.5px solid var(--pv2-line); }
 .pv2-plan__features li svg { color: var(--pv2-red); flex-shrink: 0; }
 .pv2-plan .pv2-btn { width: 100%; margin-top: 20px; }
 
 /* ---------- Included ---------- */
-.pv2-included-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 48px; }
-.pv2-included-item { background: var(--pv2-rose-light); border-radius: var(--pv2-radius); padding: 28px 24px 32px; text-align: center; }
-.pv2-included-item__icon { height: 72px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 20px; }
-.pv2-included-item__icon img { max-height: 100%; width: auto; }
-.pv2-included-item__title { font-size: 18px; font-weight: 700; color: var(--pv2-maroon); margin-bottom: 10px; }
-.pv2-included-item__desc { font-size: 14.5px; }
-
-/* ---------- FAQ ---------- */
-.pv2-faq-list { max-width: 880px; margin: 48px auto 0; }
-.pv2-faq-item { border-bottom: 1.5px solid var(--pv2-line); }
-.pv2-faq-item summary {
-  list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
-  padding: 22px 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em;
+.pv2-main .pv2-included-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 72px; }
+.pv2-included-item {
+  background: var(--pv2-rose-light); border-radius: var(--pv2-radius); padding: 28px 22px 26px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
 }
-.pv2-faq-item summary::-webkit-details-marker { display: none; }
-.pv2-faq-item summary::marker { content: ''; }
-.pv2-faq-icon { position: relative; width: 22px; height: 22px; flex-shrink: 0; margin-left: 20px; }
-.pv2-faq-icon::before, .pv2-faq-icon::after {
-  content: ''; position: absolute; background: var(--pv2-ink);
-  left: 50%; top: 50%; transform: translate(-50%, -50%); transition: transform .25s;
-}
-.pv2-faq-icon::before { width: 22px; height: 2px; }
-.pv2-faq-icon::after { width: 2px; height: 22px; }
-.pv2-faq-item[open] .pv2-faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
-.pv2-faq-answer { padding: 0 40px 24px 0; font-size: 17px; }
-
-/* ---------- Closing CTA ---------- */
-.pv2-cta {
-  position: relative; overflow: hidden; text-align: center;
-  background: var(--pv2-maroon-dark); color: var(--pv2-cream);
-  padding: 100px 0 80px;
-}
-.pv2-cta__shape { position: absolute; width: 900px; height: 900px; border-radius: 50%; background: var(--pv2-maroon-mid); opacity: .6; left: -420px; top: -400px; }
-.pv2-cta__inner { position: relative; }
-.pv2-cta h2 { font-size: 44px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 20px; color: var(--pv2-cream); }
-.pv2-cta h2 span { color: var(--pv2-rose); }
-.pv2-cta p { font-size: 19px; margin-bottom: 30px; }
+.pv2-included-item__icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+/* max-* instead of a hard width/height so non-square source SVGs scale down
+   uniformly instead of being stretched to fill the box. */
+.pv2-included-item__icon img { width: auto; height: auto; max-width: 40px; max-height: 40px; object-fit: contain; }
+.pv2-included-item__title { font-size: 17px; font-weight: 700; color: var(--pv2-maroon); margin-bottom: 8px; }
+.pv2-included-item__desc { font-size: 14.5px; line-height: 1.5; }
 
 /* =========================================================
    Responsive
@@ -175,5 +177,4 @@
   .pv2-plans { flex-direction: column; align-items: stretch; }
   .pv2-plan { max-width: none; transform: none; }
   .pv2-included-grid { grid-template-columns: 1fr; }
-  .pv2-cta h2 { font-size: 32px; }
 }

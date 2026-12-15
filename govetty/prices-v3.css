@@ -1,8 +1,8 @@
 /* =========================================================
    Vetty — Prices (v3) — template-prices-v3.php
    Visual language matched to landing-page-v3: rose eyebrows,
-   rounded rose-light cards, red step-number badges. Scoped to
-   .pv3-main.
+   rounded rose-light cards, red step-number badges. Three
+   sections only — hero, pricing, included. Scoped to .pv3-main.
    ========================================================= */
 
 .pv3-main {
@@ -40,10 +40,15 @@
   font-size: 20px;
   transition: background-color .2s, color .2s;
 }
-.pv3-btn--rose { background: var(--pv3-rose); color: var(--pv3-maroon); }
-.pv3-btn--rose:hover { background: var(--pv3-rose-light); }
-.pv3-btn--dark { background: var(--pv3-maroon-dark); color: var(--pv3-cream); }
-.pv3-btn--dark:hover { background: var(--pv3-maroon); }
+/* Specificity note: every variant below is written as ".pv3-btn.pv3-btn--x"
+   (two classes) on purpose. ".pv3-main a { color: inherit }" above counts as
+   one class + one element, which otherwise outranks a single-class variant
+   selector and silently wins the cascade — that was swallowing every
+   button's intended text color and causing the invisible-button bug. */
+.pv3-btn.pv3-btn--rose { background: var(--pv3-rose); color: var(--pv3-maroon); }
+.pv3-btn.pv3-btn--rose:hover { background: var(--pv3-rose-light); }
+.pv3-btn.pv3-btn--dark { background: var(--pv3-maroon-dark); color: var(--pv3-cream); }
+.pv3-btn.pv3-btn--dark:hover { background: var(--pv3-maroon); }
 
 /* ---------- Hero ---------- */
 .pv3-hero {
@@ -64,7 +69,7 @@
 .pv3-subheading { text-align: center; font-size: 18px; max-width: 620px; margin: 18px auto 0; }
 
 /* ---------- Pricing cards ---------- */
-.pv3-plans { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 30px; margin-top: 56px; }
+.pv3-main .pv3-plans { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 30px; margin-top: 72px; }
 .pv3-plan {
   position: relative;
   flex: 1 1 300px; max-width: 370px;
@@ -89,7 +94,7 @@
 .pv3-plan__price { display: flex; align-items: flex-end; justify-content: center; gap: 2px; margin-top: 8px; }
 .pv3-plan__amount { font-size: 54px; font-weight: 700; color: var(--pv3-maroon); letter-spacing: -.03em; line-height: 1; }
 .pv3-plan__period { font-size: 16px; align-self: flex-end; transform: translateY(-.15em); }
-.pv3-plan__features { width: 100%; margin-top: 14px; }
+.pv3-main .pv3-plan__features { width: 100%; margin-top: 14px; }
 .pv3-plan__features li { display: flex; align-items: center; gap: 12px; text-align: left; font-size: 16px; padding: 11px 0; }
 .pv3-plan__features li + li { border-top: 1.5px solid var(--pv3-line); }
 .pv3-plan__features li svg { color: var(--pv3-red); flex-shrink: 0; }
@@ -97,47 +102,31 @@
 .pv3-plan .pv3-btn { width: 100%; margin-top: 22px; }
 
 /* ---------- Included: step-badge cards, matching .lpv3-step ---------- */
-.pv3-included-grid {
+/* Specificity note: ".pv3-main ul { margin: 0 }" (0,1,1) otherwise outranks
+   a single-class selector (0,1,0) and silently zeroes margin-top below —
+   the same bug class as the button fix, applied to layout. */
+.pv3-main .pv3-included-grid {
   list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 70px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px 28px; margin-top: 104px;
 }
+/* No fixed min-height: it only padded empty space below the description
+   text, since each card's own content is shorter than 200px. Grid items
+   stretch to match the tallest card in their row by default anyway, so
+   height still lines up across a row without an arbitrary minimum. */
 .pv3-included-item {
   position: relative; background: var(--pv3-rose-light); border-radius: 10px;
-  text-align: center; padding: 56px 20px 32px; min-height: 220px;
+  text-align: center; padding: 46px 20px 28px;
 }
 .pv3-included-item__icon {
-  position: absolute; top: -34px; left: 50%; transform: translateX(-50%);
-  width: 68px; height: 68px; border-radius: 50%;
+  position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+  width: 52px; height: 52px; border-radius: 50%;
   background: var(--pv3-red); display: grid; place-items: center;
 }
-.pv3-included-item__icon img { width: 42%; height: auto; filter: brightness(0) invert(1); }
-.pv3-included-item__title { font-size: 18px; font-weight: 700; color: var(--pv3-ink); margin-bottom: 10px; }
-.pv3-included-item__desc { font-size: 14.5px; color: var(--pv3-muted); }
-
-/* ---------- FAQ ---------- */
-.pv3-faq-list { max-width: 1000px; margin: 48px auto 0; border-top: 1.5px solid var(--pv3-rose); }
-.pv3-faq-item { border-bottom: 1.5px solid var(--pv3-rose); }
-.pv3-faq-item summary {
-  list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
-  gap: 20px; padding: 22px 0; font-size: clamp(19px, 2.2vw, 27px); letter-spacing: -.01em;
-}
-.pv3-faq-item summary::-webkit-details-marker { display: none; }
-.pv3-faq-item summary::marker { content: ''; }
-.pv3-faq-plus { position: relative; flex-shrink: 0; width: 22px; height: 22px; color: var(--pv3-maroon); }
-.pv3-faq-plus::before, .pv3-faq-plus::after {
-  content: ''; position: absolute; left: 50%; top: 50%; background: currentColor;
-  transform: translate(-50%, -50%); transition: transform .25s;
-}
-.pv3-faq-plus::before { width: 100%; height: 1.5px; }
-.pv3-faq-plus::after { width: 1.5px; height: 100%; }
-.pv3-faq-item[open] .pv3-faq-plus::after { transform: translate(-50%, -50%) rotate(90deg); }
-.pv3-faq-answer { padding: 0 40px 26px 0; font-size: 18px; color: var(--pv3-muted); }
-
-/* ---------- Closing CTA ---------- */
-.pv3-cta { background: var(--pv3-maroon-dark); color: var(--pv3-cream); text-align: center; padding: 90px 0 76px; }
-.pv3-cta h2 { font-size: clamp(30px, 4vw, 48px); letter-spacing: -.02em; max-width: 820px; margin: 0 auto; color: var(--pv3-cream); }
-.pv3-cta p { font-size: 20px; margin: 28px 0 36px; }
-.pv3-cta p strong { color: var(--pv3-rose); }
+/* max-* instead of a hard width/height so non-square source SVGs scale down
+   uniformly instead of being stretched to fill the box. */
+.pv3-included-item__icon img { width: auto; height: auto; max-width: 24px; max-height: 24px; object-fit: contain; filter: brightness(0) invert(1); }
+.pv3-included-item__title { font-size: 18px; font-weight: 700; color: var(--pv3-ink); margin-bottom: 8px; }
+.pv3-included-item__desc { font-size: 14.5px; line-height: 1.5; color: var(--pv3-muted); }
 
 /* =========================================================
    Responsive
