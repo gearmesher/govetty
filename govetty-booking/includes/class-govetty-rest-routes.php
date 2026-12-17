@@ -299,10 +299,11 @@ class Govetty_Rest_Routes {
 
 		// Confirmed field set (per client): customer -- name, email, phone,
 		// address, flat_number (optional), city, province, country (optional), zip; pet -- name, species (sent as `type`: dog/cat),
-		// breed_id, dob, chip, gender. image_id is optional and
+		// breed_id, dob, gender. image_id is optional and
 		// intentionally omitted by the frontend when no photo was taken
-		// (see Registration.jsx) -- do not add/remove fields here beyond
-		// what's confirmed.
+		// (see Registration.jsx). microchip is not mandatory on the API side
+		// (confirmed by Bitgem) and is no longer collected by the frontend --
+		// do not add/remove fields here beyond what's confirmed.
 		$result = self::api_request( 'POST', '/register', $payload );
 
 		if ( 200 === $result['code'] && ! empty( $result['body']['pets'] ) ) {
@@ -398,8 +399,8 @@ class Govetty_Rest_Routes {
 	 * Pet details come from /info/user, including subscription_type,
 	 * subscription_active, and subscription_renewal_date; the plugin adds
 	 * dates for bookings confirmed through its own slot-book proxy. Fields
-	 * collected only at registration time (breed, dob, microchip) aren't
-	 * echoed back or persisted here.
+	 * collected only at registration time (breed, dob) aren't echoed back
+	 * or persisted here.
 	 */
 	public static function customer_dashboard( WP_REST_Request $request ) {
 		$token = Govetty_Customer_Session::get_token();

@@ -29,7 +29,7 @@ function composeAddress(a) {
   return `${street}, ${a.city.trim()}, ${a.province} ${a.postal_code.trim().toUpperCase()}, Canada`;
 }
 
-const emptyPet = { name: '', dob: '', chip: '', gender: 'female', type: 'dog', breed_id: '' };
+const emptyPet = { name: '', dob: '', gender: 'female', type: 'dog', breed_id: '' };
 
 export default function Registration({ phone, breeds, loading, error, onSubmit, onBack }) {
   const [owner, setOwner] = useState({ first_name: '', last_name: '', email: '' });
@@ -287,13 +287,6 @@ export default function Registration({ phone, breeds, loading, error, onSubmit, 
               <option value="male">Male</option>
             </select>
           </div>
-        </div>
-
-        <div className="gv-field">
-          <label className="gv-label" htmlFor="gv-pet-chip">
-            Microchip number
-          </label>
-          <input id="gv-pet-chip" className="gv-input" required value={pet.chip} onChange={updatePet('chip')} />
         </div>
 
         <div className="gv-field">

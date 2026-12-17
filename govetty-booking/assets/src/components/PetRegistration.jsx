@@ -3,7 +3,7 @@ import { api } from '../api';
 import { Button, ErrorBanner, Shell, PROGRESS_BY_STATE } from './shared/UI';
 import { findPetByName } from '../petUtils';
 
-const EMPTY_PET = { name: '', dob: '', chip: '', gender: 'female', type: 'dog', breed_id: '' };
+const EMPTY_PET = { name: '', dob: '', gender: 'female', type: 'dog', breed_id: '' };
 
 export default function PetRegistration({ breeds, pets = [], loading, error, onSubmit, onBack }) {
   const [pet, setPet] = useState(EMPTY_PET);
@@ -157,19 +157,6 @@ export default function PetRegistration({ breeds, pets = [], loading, error, onS
               <option value="male">Male</option>
             </select>
           </div>
-        </div>
-
-        <div className="gv-field">
-          <label className="gv-label" htmlFor="gv-new-pet-chip">
-            Microchip number
-          </label>
-          <input
-            id="gv-new-pet-chip"
-            className="gv-input"
-            required
-            value={pet.chip}
-            onChange={updatePet('chip')}
-          />
         </div>
 
         <div className="gv-field">
