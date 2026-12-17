@@ -458,6 +458,13 @@
   padding: 6px 0;
 }
 
+.gv-loading--page {
+  width: 100%;
+  justify-content: center;
+  align-self: flex-start;
+  padding: 48px 0;
+}
+
 .gv-spinner {
   width: 18px;
   height: 18px;
@@ -884,6 +891,14 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+}
+
+/* Desktop: pet cards shrink to roughly a sixth of the content width instead
+   of the two-up mobile/tablet layout. */
+@media (min-width: 901px) {
+  .gv-pa-pet-list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
 .gv-pa-add-pet {
@@ -1449,9 +1464,14 @@ details.gv-pa-faq p {
   }
 }
 
-/* Theme header & footer -- hidden only on this plugin's own pages
-   (index.jsx adds body.govetty-app-page only when the booking or
-   Personal Area React root is actually on the page), never site-wide.
+/* Theme header & footer -- hidden only on this plugin's own pages. The
+   'govetty-app-page' body class is added server-side (see
+   Govetty_Shortcodes::maybe_add_app_page_body_class()) so it's already in
+   the initial HTML and these rules apply on first paint -- no flash of the
+   theme's header/footer while the JS bundle (loaded in the footer) is
+   still loading, e.g. right after a full page load like the Stripe return
+   trip. index.jsx also adds the same class on mount as a belt-and-braces
+   fallback, but shouldn't be the only thing doing so. Never site-wide.
    The app supplies its own top bar (.gv-topbar, a <div> rather than a
    <header>, so it's never caught by the "header" selector below) in
    place of the theme's. This is a best-effort list of the markup most

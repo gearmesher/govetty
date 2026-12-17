@@ -8,9 +8,12 @@ import PersonalArea from './PersonalArea';
 import { readContinuation, clearContinuation } from './api';
 
 // Marks the page as one of this plugin's own screens so booking-app.css
-// can hide the surrounding theme's site footer only here (see the
-// "Theme footer" rules in booking-app.css) -- the rest of the site is
-// untouched, since this class is never added anywhere else.
+// can hide the surrounding theme's header/footer only here (see the
+// "Theme header & footer" rules in booking-app.css) -- the rest of the
+// site is untouched. Govetty_Shortcodes::maybe_add_app_page_body_class()
+// already adds this same class server-side on every qualifying page load,
+// so those rules are already active before this runs; this is just a
+// belt-and-braces fallback, not the only thing adding the class.
 function markAppPage() {
   if (typeof document !== 'undefined' && document.body) {
     document.body.classList.add('govetty-app-page');

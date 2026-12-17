@@ -414,7 +414,7 @@ export default function PersonalArea() {
   return (
     <Shell wide showTalkToVet>
       {loading ? (
-        <Loading label="Loading your account…" />
+        <Loading label="Loading your account…" page />
       ) : error === 'not_logged_in' ? (
         <div>
           <p className="gv-subtitle">You're logged out. Log in with your phone number to see your account.</p>

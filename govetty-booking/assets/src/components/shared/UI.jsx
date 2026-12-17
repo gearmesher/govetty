@@ -259,9 +259,13 @@ export function ErrorBanner({ code }) {
   return <div className="gv-error">{errorMessage(code)}</div>;
 }
 
-export function Loading({ label }) {
+// `page` is for a Loading that is the sole content of a whole screen (no
+// title/subtitle above it) -- it sits top-center of the page/content area
+// instead of the default left-aligned, inline-with-other-content look that
+// screens with their own heading already use.
+export function Loading({ label, page }) {
   return (
-    <div className="gv-loading">
+    <div className={`gv-loading${page ? ' gv-loading--page' : ''}`}>
       <span className="gv-spinner" aria-hidden="true" />
       <span>{label}</span>
     </div>

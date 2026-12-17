@@ -18,6 +18,7 @@ class Govetty_Shortcodes {
 		add_shortcode( 'govetty_personal_area', array( __CLASS__, 'render_personal_area' ) );
 		add_shortcode( 'govetty_login', array( __CLASS__, 'render_login' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'maybe_enqueue_assets' ) );
+		add_filter( 'body_class', array( __CLASS__, 'maybe_add_app_page_body_class' ) );
 	}
 
 	public static function render_booking() {
@@ -217,5 +218,21 @@ class Govetty_Shortcodes {
 		}
 		return has_shortcode( $post->post_content, 'govetty_booking' )
 			|| has_shortcode( $post->post_content, 'govetty_personal_area' );
+	}
+
+	/**
+	 * Adds the same 'govetty-app-page' class server-side that index.jsx
+	 * also adds on mount (see booking-app.css's "Theme header & footer"
+	 * rule, which is scoped to it). Doing it here too means the class is
+	 * already in the initial HTML, so the theme's header/footer are hidden
+	 * on first paint -- no flash of them before the (footer-loaded) JS
+	 * bundle runs, which matters most right after a full page load like
+	 * the Stripe return trip, not just the very first visit.
+	 */
+	public static function maybe_add_app_page_body_class( $classes ) {
+		if ( self::current_page_needs_assets() ) {
+			$classes[] = 'govetty-app-page';
+		}
+		return $classes;
 	}
 }

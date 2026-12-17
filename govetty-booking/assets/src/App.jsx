@@ -46,7 +46,7 @@ export default function App() {
   if (state.matches('checkingSession')) {
     return (
       <Shell>
-        <Loading label="One moment…" />
+        <Loading label="One moment…" page />
       </Shell>
     );
   }
