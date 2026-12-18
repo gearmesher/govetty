@@ -103,6 +103,7 @@ const machine = setup({
     reserveSlot: fromPromise(({ input }) => api.slotReserve(input.petId, input.slot)),
     bookSlot: fromPromise(({ input }) => api.slotBook(input.petId, input.slotId)),
     createCheckout: fromPromise(({ input }) => api.billingCheckout(input.planKey, [input.petId])),
+    checkBalance: fromPromise(() => api.infoUser()),
   },
   guards: {
     otpStartFailed: ({ event }) => event.output.status !== 200,
@@ -137,9 +138,21 @@ const machine = setup({
     },
     slotLoadFailed: ({ event }) =>
       !event.output.ok || !Array.isArray(event.output.data.slots) || event.output.data.status === 'error',
+    // 402 from /slot/book means the Stripe payment hasn't been reflected in
+    // the pet's call balance yet (a timing gap, confirmed by Bitgem) -- the
+    // reservation is untouched and no call was consumed, so this is
+    // recoverable: wait for the balance, then retry the same slot (see the
+    // waitingForBalance states) instead of sending the customer back to
+    // pick a new time.
+    slotBookPendingBalance: ({ event }) =>
+      event.output.status === 402 && event.output.data.message === 'token_consumption_failed',
     slotBookFailed: ({ event }) =>
       !event.output.ok || event.output.data.status === 'error' || !event.output.data.join_url,
     checkoutFailed: ({ event }) => !event.output.ok || !event.output.data.checkout_url,
+    balanceAvailable: ({ context, event }) => {
+      const pet = (event.output.data.pets || []).find((p) => String(p.id) === String(context.selectedPetId));
+      return !!pet && pet.token_amount > 0;
+    },
     // Existing-session check (page load while already logged in).
     noActiveSession: ({ event }) => event.output.status !== 200 || !event.output.data.customer,
   },
@@ -728,6 +741,10 @@ const machine = setup({
         input: ({ context }) => ({ petId: context.selectedPetId, slotId: context.selectedSlotId }),
         onDone: [
           {
+            guard: 'slotBookPendingBalance',
+            target: 'waitingForBalance',
+          },
+          {
             guard: 'slotBookFailed',
             target: 'slotSelection',
             actions: assign({
@@ -753,6 +770,63 @@ const machine = setup({
             slotHoldExpiresAt: null,
           }),
         },
+      },
+    },
+
+    // Entered when /slot/book comes back 402 token_consumption_failed --
+    // the reservation is still held and no call was consumed, so this
+    // polls /info/user until the pet's balance reflects the completed
+    // payment, then retries the same slot_id (back in `booking`). Split
+    // into two states (check, then a plain delay) because an `invoke` and
+    // an `after` timer can't both drive the same state's retry loop.
+    // SLOT_HOLD_EXPIRED (armed by App.jsx off the same slotHoldExpiresAt
+    // used everywhere else in this flow) is the backstop if the balance
+    // never shows up before the five-minute reservation runs out.
+    waitingForBalance: {
+      on: {
+        SLOT_HOLD_EXPIRED: {
+          target: 'slotSelection',
+          actions: assign({
+            selectedSlotId: null,
+            reservedSlotId: null,
+            selectedSlot: null,
+            slotHoldExpiresAt: null,
+            joinUrl: null,
+          }),
+        },
+      },
+      invoke: {
+        src: 'checkBalance',
+        onDone: [
+          {
+            guard: 'balanceAvailable',
+            target: 'booking',
+          },
+          {
+            target: 'waitingForBalanceRetry',
+          },
+        ],
+        onError: {
+          target: 'waitingForBalanceRetry',
+        },
+      },
+    },
+
+    waitingForBalanceRetry: {
+      on: {
+        SLOT_HOLD_EXPIRED: {
+          target: 'slotSelection',
+          actions: assign({
+            selectedSlotId: null,
+            reservedSlotId: null,
+            selectedSlot: null,
+            slotHoldExpiresAt: null,
+            joinUrl: null,
+          }),
+        },
+      },
+      after: {
+        4000: 'waitingForBalance',
       },
     },
 

@@ -230,6 +230,7 @@ const ERROR_MESSAGES = {
   pet_already_booked: "This pet already has an appointment booked. You can book again after the appointment day.",
   slot_reservation_expired: "The five-minute slot reservation expired. Please choose another time.",
   slot_not_found: "That appointment time is no longer available. Please choose another slot.",
+  slot_not_reserved: "That reservation is no longer valid. Please choose another time.",
   insufficient_consultation_balance: "This pet doesn't have an available call. Choose a plan to continue.",
   token_consumption_failed: "We couldn't use a consultation for this booking. Please check your pet's balance or contact GoVetty for help.",
   pet_attach_failed: "We couldn't add that pet. Check the details and try again.",

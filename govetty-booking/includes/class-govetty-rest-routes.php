@@ -646,14 +646,11 @@ class Govetty_Rest_Routes {
 			self::booking_page_url()
 		);
 
-		// NOTE: the client has asked us to send the exact staging and
-		// production domains for their Stripe redirect allow-list. Confirm
-		// booking_page_url() below resolves to the real domain in each
-		// environment (it defaults to home_url('/talk-to-a-vet/'), filterable
-		// via `govetty_booking_page_path`) and pass those two domains back
-		// to the backend team -- until they're allow-listed,
-		// createCheckoutSession will fail with invalid_success_url /
-		// invalid_cancel_url regardless of anything else being correct.
+		// Bitgem confirmed URLs under govetty.com and staging.govetty.com are
+		// accepted without prior allow-listing, so booking_page_url() (which
+		// defaults to home_url('/talk-to-a-vet/'), filterable via
+		// `govetty_booking_page_path`) just needs to resolve to one of those
+		// domains in each environment -- nothing to coordinate with them here.
 		$result = self::api_request(
 			'POST',
 			'/billing/createCheckoutSession',

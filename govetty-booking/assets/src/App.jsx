@@ -27,6 +27,8 @@ export default function App() {
     state.matches('slotSelection') ||
     state.matches('booking') ||
     state.matches('reservingSlot') ||
+    state.matches('waitingForBalance') ||
+    state.matches('waitingForBalanceRetry') ||
     state.matches('planSelection') ||
     state.matches('checkingOut');
 
@@ -117,13 +119,21 @@ export default function App() {
     );
   }
 
-  if (state.matches('slotSelection') || state.matches('reservingSlot') || state.matches('booking')) {
+  if (
+    state.matches('slotSelection') ||
+    state.matches('reservingSlot') ||
+    state.matches('booking') ||
+    state.matches('waitingForBalance') ||
+    state.matches('waitingForBalanceRetry')
+  ) {
+    const waitingForBalance = state.matches('waitingForBalance') || state.matches('waitingForBalanceRetry');
     return (
       <SlotSelection
         slots={context.slots}
         loading={context.slotsLoading}
         error={context.slotError || context.bookingError}
-        booking={state.matches('reservingSlot') || state.matches('booking')}
+        booking={state.matches('reservingSlot') || state.matches('booking') || waitingForBalance}
+        bookingLabel={waitingForBalance ? 'Confirming your payment…' : 'Holding your selected time…'}
         onSelect={(slot) => send({ type: 'SELECT_SLOT', slot })}
         onRetry={() => send({ type: 'RETRY_SLOTS' })}
         selectedSlot={context.selectedSlot}

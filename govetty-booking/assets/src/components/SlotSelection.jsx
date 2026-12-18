@@ -24,6 +24,7 @@ export default function SlotSelection({
   error,
   onSelect,
   booking,
+  bookingLabel,
   onBack,
   onRetry,
   selectedSlot,
@@ -97,7 +98,7 @@ export default function SlotSelection({
       {!loading && slots.length > 5 && (
         <p className="gv-hint">Scroll the list to see later appointment times.</p>
       )}
-      {booking && <Loading label="Holding your selected time…" />}
+      {booking && <Loading label={bookingLabel || 'Holding your selected time…'} />}
     </Shell>
   );
 }
